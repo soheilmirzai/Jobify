@@ -10,6 +10,8 @@ namespace Jobify.Application.Interfaces
     public interface IAuthService
     {
         Task<RegisterUserResult> RegisterAsync(RegisterViewModel model);
+        Task<AuthResult> LoginAsync(LoginViewModel model);
+
 
     }
 }

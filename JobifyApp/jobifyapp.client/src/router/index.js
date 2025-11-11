@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router";
 import RegisterPage from "../pages/RegisterForm.vue";
 import MainPage from "../pages/MainPage.vue";
+import CompanyPage from "../pages/CompanyDashboard.vue";
+
 
 const routes = [
   {
@@ -12,6 +14,11 @@ const routes = [
     path: "/register",   // مسیر ثبت‌نام
     name: "Register",
     component: RegisterPage
+  },
+  {
+    path: "/companypage",   // مسیر ثبت‌نام
+    name: "Company",
+    component: CompanyPage
   },
   // بعداً می‌توان مسیر ورود /login و صفحات دیگر را اضافه کرد
 ];

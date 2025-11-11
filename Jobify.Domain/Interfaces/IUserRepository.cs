@@ -11,5 +11,7 @@ namespace Jobify.Domain.Interfaces
     {
         Task<bool> IsEmailExist(string email);
         Task<User?> CreateUserAsync(User user);
+        Task<User?> GetByEmailAsync(string email);
+
     }
 }

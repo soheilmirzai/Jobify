@@ -8,7 +8,7 @@
         </a>
         <div class="header-buttons">
           <router-link to="/register" class="btn-register">
-            <i class="bi bi-person-plus me-1"></i> ثبت‌نام
+          ثبت نام / ورود
           </router-link>
         </div>
       </div>

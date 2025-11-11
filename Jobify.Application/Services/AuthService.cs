@@ -2,9 +2,13 @@
 using Jobify.Domain.Interfaces;
 using Jobify.Domain.Models.Users;
 using Jobify.Domain.ViewModels.User;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,10 +18,13 @@ namespace Jobify.Application.Services
     public class AuthService : IAuthService
     {
         private readonly IUserRepository _repository;
+        private readonly IConfiguration _configuration;
 
-        public AuthService(IUserRepository repository)
+
+        public AuthService(IUserRepository userRepository, IConfiguration configuration)
         {
-            _repository = repository;
+            _repository = userRepository;
+            _configuration = configuration;
         }
 
         public async Task<RegisterUserResult> RegisterAsync(RegisterViewModel model)
@@ -58,6 +65,45 @@ namespace Jobify.Application.Services
             using var sha = SHA256.Create();
             var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
             return BitConverter.ToString(bytes).Replace("-", "").ToLower();
+        }
+
+        public async Task<AuthResult> LoginAsync(LoginViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.Email) || string.IsNullOrWhiteSpace(model.Password))
+                return new AuthResult { Success = false, Error = "ایمیل یا رمز عبور خالی است" };
+
+            var user = await _repository.GetByEmailAsync(model.Email);
+            if (user == null)
+                return new AuthResult { Success = false, Error = "کاربری با این ایمیل پیدا نشد" };
+
+            var hashedPassword = HashPassword(model.Password);
+            if (user.PasswordHash != hashedPassword)
+                return new AuthResult { Success = false, Error = "رمز عبور اشتباه است" };
+
+            // ایجاد JWT
+            var token = GenerateJwtToken(user);
+
+            return new AuthResult { Success = true, Token = token };
+        }
+
+        private string GenerateJwtToken(User user)
+        {
+            var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[]
+                {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Name, user.CompanyName)
+            }),
+                Expires = DateTime.UtcNow.AddHours(2),
+                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
         }
     }
 }

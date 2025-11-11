@@ -37,5 +37,10 @@ namespace Jobify.InfraData.Repositories
                 return null;
             }
         }
+
+        public async Task<User?> GetByEmailAsync(string email)
+        {
+            return await _context.Users.FirstOrDefaultAsync(u => u.Email == email.ToLower());
+        }
     }
 }

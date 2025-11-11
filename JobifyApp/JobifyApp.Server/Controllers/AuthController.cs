@@ -47,6 +47,19 @@ namespace JobifyApp.Server.Controllers
         }
 
 
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(new { message = "ورودی نامعتبر است" });
+
+            var result = await _authService.LoginAsync(model);
+
+            if (!result.Success)
+                return Unauthorized(new { message = result.Error });
+
+            return Ok(new { token = result.Token, message = "ورود با موفقیت انجام شد" });
+        }
     }
 }
 
