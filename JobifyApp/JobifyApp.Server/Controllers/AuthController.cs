@@ -1,6 +1,10 @@
 ﻿using Jobify.Application.Interfaces;
 using Jobify.Domain.ViewModels.User;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
 
 namespace JobifyApp.Server.Controllers
 {
@@ -9,10 +13,13 @@ namespace JobifyApp.Server.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+        private readonly IConfiguration _configuration;
 
-        public AuthController(IAuthService authService)
+        public AuthController(IAuthService authService , IConfiguration configuration)
         {
             _authService = authService;
+            _configuration = configuration; // مقداردهی
+
         }
 
         [HttpPost("register")]
@@ -45,8 +52,6 @@ namespace JobifyApp.Server.Controllers
                 _ => StatusCode(500, new { message = "خطایی در سرور رخ داده است" })
             };
         }
-
-
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginViewModel model)
         {
@@ -58,8 +63,61 @@ namespace JobifyApp.Server.Controllers
             if (!result.Success)
                 return Unauthorized(new { message = result.Error });
 
-            return Ok(new { token = result.Token, message = "ورود با موفقیت انجام شد" });
+            // ست کردن کوکی HttpOnly
+            var cookieOptions = new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = false, // فقط برای تست روی localhost، بعداً در Production true باشد
+                SameSite = SameSiteMode.Lax, // اجازه می‌دهد کوکی بین پورت‌ها ارسال شود
+                Expires = DateTime.UtcNow.AddDays(7)
+            };
+            Response.Cookies.Append("token", result.Token, cookieOptions);
+
+
+            return Ok(new { message = "ورود با موفقیت انجام شد" });
         }
+
+        [HttpGet("checktoken")]
+        public IActionResult CheckToken()
+        {
+            var token = Request.Cookies["token"];
+            if (string.IsNullOrEmpty(token))
+                return Unauthorized();
+
+            try
+            {
+                var handler = new JwtSecurityTokenHandler();
+                var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
+
+                handler.ValidateToken(token, new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidateIssuer = false,
+                    ValidateAudience = false,
+                    ClockSkew = TimeSpan.Zero
+                }, out SecurityToken validatedToken);
+
+                return Ok();
+            }
+            catch
+            {
+                return Unauthorized();
+            }
+        }
+
+        [HttpPost("logout")]
+        public IActionResult Logout()
+        {
+            if (Request.Cookies["token"] != null)
+            {
+                Response.Cookies.Delete("token");
+            }
+            return Ok(new { message = "خروج انجام شد" });
+        }
+
+
+
     }
 }
 

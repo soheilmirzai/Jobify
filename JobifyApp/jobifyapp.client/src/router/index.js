@@ -3,29 +3,41 @@ import RegisterPage from "../pages/RegisterForm.vue";
 import MainPage from "../pages/MainPage.vue";
 import CompanyPage from "../pages/CompanyDashboard.vue";
 
-
 const routes = [
+  { path: "/", name: "Home", component: MainPage },
+  { path: "/register", name: "Register", component: RegisterPage },
   {
-    path: "/",           // مسیر صفحه اصلی
-    name: "Home",
-    component: MainPage
-  },
-  {
-    path: "/register",   // مسیر ثبت‌نام
-    name: "Register",
-    component: RegisterPage
-  },
-  {
-    path: "/companypage",   // مسیر ثبت‌نام
+    path: "/companypage",
     name: "Company",
-    component: CompanyPage
+    component: CompanyPage,
+    meta: { requiresAuth: true } // علامت‌گذاری صفحه برای احراز هویت
   },
-  // بعداً می‌توان مسیر ورود /login و صفحات دیگر را اضافه کرد
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes
+});
+
+// گارد سراسری
+router.beforeEach(async (to, from, next) => {
+  if (to.meta.requiresAuth) {
+    try {
+      // درخواست به بک‌اند برای بررسی اعتبار توکن
+      const response = await fetch("https://localhost:7261/api/auth/checktoken", {
+        credentials: "include" // شامل کوکی HttpOnly
+      });
+      if (response.ok) {
+        next(); // توکن معتبر است، اجازه ورود
+      } else {
+        next("/"); // توکن نامعتبر، بازگشت به صفحه اصلی
+      }
+    } catch (error) {
+      next("/"); // خطا در بررسی توکن، بازگشت
+    }
+  } else {
+    next(); // صفحه نیاز به auth ندارد
+  }
 });
 
 export default router;

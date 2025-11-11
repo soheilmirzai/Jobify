@@ -127,12 +127,12 @@
     </div>
   </main>
 </template>
-
 <script>
   import { ref } from "vue";
   import { useRouter } from "vue-router";
   import api from "../api/axios";
   import { useToast } from "vue-toastification";
+  import { isLoggedIn } from "../store/auth"; // ⚡ import store
 
   export default {
     setup() {
@@ -175,14 +175,12 @@
           const response = await api.post("/auth/login", {
             email: email.value,
             password: password.value
-          });
+          }, { withCredentials: true });
 
           if (response.status === 200) {
             toast.success("ورود با موفقیت انجام شد ✅");
-            // ذخیره توکن در localStorage
-            localStorage.setItem("token", response.data.token);
-
-            // هدایت به صفحه کمپانی
+            isLoggedIn.value = true; // ⚡ وضعیت لاگین را در استور و localStorage ذخیره می‌کنیم
+            localStorage.setItem("isLoggedIn", "true"); // ذخیره وضعیت ورود در localStorage
             router.push("/companypage");
           }
         } catch (error) {
@@ -260,6 +258,8 @@
     }
   };
 </script>
+
+
 
 <style scoped>
   .spin {

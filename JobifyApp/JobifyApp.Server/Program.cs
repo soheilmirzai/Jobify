@@ -39,11 +39,13 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowVueApp", policy =>
     {
-        policy.WithOrigins("https://localhost:53346")
+        policy.WithOrigins("https://localhost:53346") // آدرس فرانت‌اند
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              .AllowCredentials(); // ⚡ مهم برای ارسال کوکی‌ها
     });
 });
+
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
