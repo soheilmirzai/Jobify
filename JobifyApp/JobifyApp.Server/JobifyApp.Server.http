@@ -1,0 +1,6 @@
+@JobifyApp.Server_HostAddress = http://localhost:5068
+
+GET {{JobifyApp.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

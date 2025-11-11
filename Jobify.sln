@@ -1,0 +1,62 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36603.0 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "jobifyapp.client", "JobifyApp\jobifyapp.client\jobifyapp.client.esproj", "{B7948F2F-DAC9-2A87-5F46-7E8B3BA10BAF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JobifyApp.Server", "JobifyApp\JobifyApp.Server\JobifyApp.Server.csproj", "{CCD1B36F-E8C7-48AF-968A-147380DFA553}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Application", "Application", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Domain", "Domain", "{655D9DE5-3238-4E49-9171-F161D4DEB3BB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "InfraData", "InfraData", "{362B5FA8-7EE5-4182-B0BD-2D0D1967E353}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jobify.Application", "Jobify.Application\Jobify.Application.csproj", "{C98CA78F-7958-4761-A1C9-F96718D4670F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jobify.Domain", "Jobify.Domain\Jobify.Domain.csproj", "{3E4423FF-416C-40E7-911E-889542E70265}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jobify.InfraData", "Jobify.InfraData\Jobify.InfraData.csproj", "{12BA5203-41D5-4390-8F91-B9A943C4C5D6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B7948F2F-DAC9-2A87-5F46-7E8B3BA10BAF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7948F2F-DAC9-2A87-5F46-7E8B3BA10BAF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7948F2F-DAC9-2A87-5F46-7E8B3BA10BAF}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{B7948F2F-DAC9-2A87-5F46-7E8B3BA10BAF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7948F2F-DAC9-2A87-5F46-7E8B3BA10BAF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7948F2F-DAC9-2A87-5F46-7E8B3BA10BAF}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{CCD1B36F-E8C7-48AF-968A-147380DFA553}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CCD1B36F-E8C7-48AF-968A-147380DFA553}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CCD1B36F-E8C7-48AF-968A-147380DFA553}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CCD1B36F-E8C7-48AF-968A-147380DFA553}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C98CA78F-7958-4761-A1C9-F96718D4670F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C98CA78F-7958-4761-A1C9-F96718D4670F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C98CA78F-7958-4761-A1C9-F96718D4670F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C98CA78F-7958-4761-A1C9-F96718D4670F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3E4423FF-416C-40E7-911E-889542E70265}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3E4423FF-416C-40E7-911E-889542E70265}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3E4423FF-416C-40E7-911E-889542E70265}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3E4423FF-416C-40E7-911E-889542E70265}.Release|Any CPU.Build.0 = Release|Any CPU
+		{12BA5203-41D5-4390-8F91-B9A943C4C5D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{12BA5203-41D5-4390-8F91-B9A943C4C5D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{12BA5203-41D5-4390-8F91-B9A943C4C5D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{12BA5203-41D5-4390-8F91-B9A943C4C5D6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{C98CA78F-7958-4761-A1C9-F96718D4670F} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{3E4423FF-416C-40E7-911E-889542E70265} = {655D9DE5-3238-4E49-9171-F161D4DEB3BB}
+		{12BA5203-41D5-4390-8F91-B9A943C4C5D6} = {362B5FA8-7EE5-4182-B0BD-2D0D1967E353}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {673894D8-7A3A-4311-9D94-B0ED05F7B348}
+	EndGlobalSection
+EndGlobal
