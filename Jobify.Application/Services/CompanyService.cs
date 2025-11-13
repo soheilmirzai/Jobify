@@ -4,6 +4,7 @@ using Jobify.Domain.ViewModels.Company;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -43,5 +44,73 @@ namespace Jobify.Application.Services
                 Description =profile.Description,
             };
         }
+
+
+        private static string HashPassword(string password)
+        {
+            using var sha = SHA256.Create();
+            var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
+            return BitConverter.ToString(bytes).Replace("-", "").ToLower();
+        }
+
+        public async Task<bool> UpdateProfileAsync(int userId, CompanyProfileEditViewModel model)
+        {
+            var user = await _userRepository.GetUserByIdAsync(userId);
+            if (user == null) return false;
+
+            var profile = await _companyRepository.GetCompanyProfileByUserIdAsync(userId);
+            if (profile == null) return false;
+
+            // --- به‌روزرسانی اطلاعات کاربر ---
+            user.CompanyName = model.CompanyName.Trim();
+            user.Email = model.Email.Trim().ToLower();
+            if (!string.IsNullOrEmpty(model.NewPassword))
+                user.PasswordHash = HashPassword(model.NewPassword);
+
+            await _userRepository.UpdateUserAsync(user);
+
+            // --- به‌روزرسانی اطلاعات شرکت ---
+            profile.EstablishedYear = model.EstablishedYear;
+            profile.Location = model.Location;
+            profile.BusinessArea = model.BusinessArea;
+            profile.EmployeeCount = model.EmployeeCount;
+            profile.Website = model.Website;
+            profile.CEOName = model.CEOName;
+            profile.UsedTechnologies = model.UsedTechnologies;
+            profile.Description = model.Description;
+
+
+            // --- آپلود لوگو جدید در صورت وجود ---
+            if (model.LogoFile != null && model.LogoFile.Length > 0)
+            {
+                // مسیر ذخیره‌سازی
+                var uploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "logos");
+                if (!Directory.Exists(uploadsPath))
+                    Directory.CreateDirectory(uploadsPath);
+
+                // حذف لوگوی قدیمی در صورت وجود
+                if (!string.IsNullOrEmpty(profile.LogoUrl))
+                {
+                    var oldFilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", profile.LogoUrl.TrimStart('/'));
+                    if (File.Exists(oldFilePath))
+                        File.Delete(oldFilePath);
+                }
+
+                // ذخیره فایل جدید
+                var fileName = $"{Guid.NewGuid()}{Path.GetExtension(model.LogoFile.FileName)}";
+                var filePath = Path.Combine(uploadsPath, fileName);
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await model.LogoFile.CopyToAsync(stream);
+                }
+
+                // تنظیم آدرس جدید در پایگاه داده
+                profile.LogoUrl = $"/uploads/logos/{fileName}";
+            }
+
+            await _companyRepository.UpdateCompanyProfileAsync(profile);
+            return true;
+        }
+
     }
 }

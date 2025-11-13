@@ -1,4 +1,5 @@
 ﻿using Jobify.Application.Interfaces;
+using Jobify.Domain.ViewModels.Company;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -33,5 +34,23 @@ namespace JobifyApp.Server.Controllers
 
             return Ok(profile);
         }
+
+
+        [HttpPut("edit")]
+        public async Task<IActionResult> EditProfile([FromForm] CompanyProfileEditViewModel model)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null)
+                return Unauthorized(new { message = "شناسه کاربر یافت نشد" });
+
+            int userId = int.Parse(userIdClaim.Value);
+
+            var success = await _companyService.UpdateProfileAsync(userId, model);
+            if (!success)
+                return NotFound(new { message = "ویرایش انجام نشد، اطلاعات یافت نشد" });
+
+            return Ok(new { message = "پروفایل با موفقیت ویرایش شد ✅" });
+        }
+
     }
 }

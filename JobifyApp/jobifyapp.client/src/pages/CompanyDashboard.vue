@@ -81,7 +81,8 @@
 
           </div>
 
-          <button class="btn-edit-company">
+          <!-- دکمه ویرایش با رویداد کلیک -->
+          <button class="btn-edit-company" @click="goToEditPage">
             <i class="bi bi-pencil-square me-2"></i>
             ویرایش اطلاعات شرکت
           </button>
@@ -104,24 +105,24 @@
       </div>
 
       <div class="row">
-        <!-- Job Card 1 -->
-        <div class="col-lg-6">
+        <!-- مثال آگهی‌ها -->
+        <div class="col-lg-6" v-for="(job, index) in sampleJobs" :key="index">
           <div class="job-card">
             <div class="job-header">
               <div class="job-category-side">
-                <span class="job-category">توسعه نرم‌افزار</span>
+                <span class="job-category">{{ job.category }}</span>
               </div>
               <img :src="profile?.logoUrl || defaultLogo" alt="Company Logo" class="company-logo-small">
               <div class="job-info">
-                <h3 class="job-title">توسعه دهنده فرانت‌اند</h3>
+                <h3 class="job-title">{{ job.title }}</h3>
                 <p class="company-name-small">{{ profile?.companyName || "نام شرکت" }}</p>
               </div>
             </div>
             <div class="job-details">
               <div class="job-meta">
-                <div class="meta-item"><i class="bi bi-geo-alt"></i><span>تهران</span></div>
-                <div class="meta-item"><i class="bi bi-cash"></i><span>۱۲-۱۸ میلیون تومان</span></div>
-                <div class="meta-item"><i class="bi bi-clock"></i><span>تمام وقت</span></div>
+                <div class="meta-item"><i class="bi bi-geo-alt"></i><span>{{ job.location }}</span></div>
+                <div class="meta-item"><i class="bi bi-cash"></i><span>{{ job.salary }}</span></div>
+                <div class="meta-item"><i class="bi bi-clock"></i><span>{{ job.type }}</span></div>
               </div>
               <div class="job-actions">
                 <button class="btn-edit"><i class="bi bi-pencil-square me-1"></i> ویرایش</button>
@@ -130,72 +131,20 @@
             </div>
           </div>
         </div>
-
-        <!-- Job Card 2 -->
-        <div class="col-lg-6">
-          <div class="job-card">
-            <div class="job-header">
-              <div class="job-category-side">
-                <span class="job-category">طراحی و گرافیک</span>
-              </div>
-              <img :src="profile?.logoUrl || defaultLogo" alt="Company Logo" class="company-logo-small">
-              <div class="job-info">
-                <h3 class="job-title">طراح UI/UX</h3>
-                <p class="company-name-small">{{ profile?.companyName || "نام شرکت" }}</p>
-              </div>
-            </div>
-            <div class="job-details">
-              <div class="job-meta">
-                <div class="meta-item"><i class="bi bi-geo-alt"></i><span>اصفهان</span></div>
-                <div class="meta-item"><i class="bi bi-cash"></i><span>۱۰-۱۵ میلیون تومان</span></div>
-                <div class="meta-item"><i class="bi bi-clock"></i><span>دورکاری</span></div>
-              </div>
-              <div class="job-actions">
-                <button class="btn-edit"><i class="bi bi-pencil-square me-1"></i> ویرایش</button>
-                <button class="btn-delete"><i class="bi bi-trash me-1"></i> حذف</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Job Card 3 -->
-        <div class="col-lg-6">
-          <div class="job-card">
-            <div class="job-header">
-              <div class="job-category-side">
-                <span class="job-category">بازاریابی و فروش</span>
-              </div>
-              <img :src="profile?.logoUrl || defaultLogo" alt="Company Logo" class="company-logo-small">
-              <div class="job-info">
-                <h3 class="job-title">متخصص بازاریابی دیجیتال</h3>
-                <p class="company-name-small">{{ profile?.companyName || "نام شرکت" }}</p>
-              </div>
-            </div>
-            <div class="job-details">
-              <div class="job-meta">
-                <div class="meta-item"><i class="bi bi-geo-alt"></i><span>مشهد</span></div>
-                <div class="meta-item"><i class="bi bi-cash"></i><span>۸-۱۲ میلیون تومان</span></div>
-                <div class="meta-item"><i class="bi bi-clock"></i><span>پاره وقت</span></div>
-              </div>
-              <div class="job-actions">
-                <button class="btn-edit"><i class="bi bi-pencil-square me-1"></i> ویرایش</button>
-                <button class="btn-delete"><i class="bi bi-trash me-1"></i> حذف</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
+
     </div>
   </section>
 </template>
 
 <script>
   import { ref, onMounted } from "vue";
+  import { useRouter } from "vue-router";
   import api from "../api/axios";
 
   export default {
     setup() {
+      const router = useRouter();
       const profile = ref(null);
       const defaultLogo = "https://cdn.pixabay.com/photo/2017/01/08/21/11/logo-1964128_1280.png";
 
@@ -208,11 +157,20 @@
         }
       };
 
+      // رفتن به صفحه ویرایش اطلاعات شرکت
+      const goToEditPage = () => {
+        router.push("/editcompanyinfopage");
+      };
+
+      const sampleJobs = ref([
+        { title: "توسعه دهنده فرانت‌اند", category: "توسعه نرم‌افزار", location: "تهران", salary: "۱۲-۱۸ میلیون تومان", type: "تمام وقت" },
+        { title: "طراح UI/UX", category: "طراحی و گرافیک", location: "اصفهان", salary: "۱۰-۱۵ میلیون تومان", type: "دورکاری" },
+        { title: "متخصص بازاریابی دیجیتال", category: "بازاریابی و فروش", location: "مشهد", salary: "۸-۱۲ میلیون تومان", type: "پاره وقت" },
+      ]);
+
       onMounted(fetchProfile);
 
-      return { profile, defaultLogo };
+      return { profile, defaultLogo, goToEditPage, sampleJobs };
     },
   };
 </script>
-
-

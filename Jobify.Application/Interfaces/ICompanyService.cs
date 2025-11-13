@@ -10,6 +10,6 @@ namespace Jobify.Application.Interfaces
     public interface ICompanyService
     {
         Task<CompanyProfileViewModel?> GetProfileByUserIdAsync(int userId);
-
+        Task<bool> UpdateProfileAsync(int userId, CompanyProfileEditViewModel model);
     }
 }

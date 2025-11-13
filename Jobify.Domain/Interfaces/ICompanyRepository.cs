@@ -10,6 +10,7 @@ namespace Jobify.Domain.Interfaces
     public interface ICompanyRepository
     {
         Task<CompanyProfile?> GetCompanyProfileByUserIdAsync(int userId);
+        Task<bool> UpdateCompanyProfileAsync(CompanyProfile profile);
 
     }
 }

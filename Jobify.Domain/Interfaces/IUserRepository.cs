@@ -15,6 +15,7 @@ namespace Jobify.Domain.Interfaces
         Task<User?> GetByEmailAsync(string email);
         Task<CompanyProfile?> CreateCompanyProfileAsync(CompanyProfile profile);
         Task<User?> GetUserByIdAsync(int userId);
+        Task<bool> UpdateUserAsync(User user);
 
     }
 }

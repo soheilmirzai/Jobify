@@ -38,6 +38,21 @@ namespace Jobify.InfraData.Repositories
                 return null;
             }
         }
+        public async Task<bool> UpdateUserAsync(User updatedUser)
+        {
+            var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Id == updatedUser.Id);
+            if (existingUser == null)
+                return false;
+
+            existingUser.CompanyName = updatedUser.CompanyName;
+            existingUser.Email = updatedUser.Email;
+            if (!string.IsNullOrWhiteSpace(updatedUser.PasswordHash))
+                existingUser.PasswordHash = updatedUser.PasswordHash;
+
+            _context.Users.Update(existingUser);
+            await _context.SaveChangesAsync();
+            return true;
+        }
         public async Task<CompanyProfile?> CreateCompanyProfileAsync(CompanyProfile profile)
         {
             try
