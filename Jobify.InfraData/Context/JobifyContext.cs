@@ -1,5 +1,6 @@
 ﻿using Jobify.Domain.Models.Company;
 using Jobify.Domain.Models.Users;
+using Jobify.Domain.ViewModels.Job;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -16,7 +17,10 @@ namespace Jobify.InfraData.Context
 
         public DbSet<User> Users { get; set; }
         public DbSet<CompanyProfile> CompanyProfiles { get; set; }
-
+        public DbSet<JobPost> JobPosts { get; set; }
+        public DbSet<JobCategory> JobCategories { get; set; }
+        public DbSet<City> Cities { get; set; }
+        public DbSet<JobPostSkill> JobPostSkills { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
