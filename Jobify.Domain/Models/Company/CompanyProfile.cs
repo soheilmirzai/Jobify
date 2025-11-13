@@ -12,40 +12,38 @@ namespace Jobify.Domain.Models.Company
     public class CompanyProfile
     {
         [Key]
-        public int Id { get; set; }  // کلید اصلی جدول
+        public int Id { get; set; } 
 
         [Required]
         [ForeignKey("User")]
-        public int UserId { get; set; }  // کلید خارجی به جدول User (یک به یک)
+        public int UserId { get; set; }  
 
-        public int? EstablishedYear { get; set; }  // سال تأسیس (اختیاری)
+        public int? EstablishedYear { get; set; } 
 
         [MaxLength(300)]
-        public string? Location { get; set; }  // موقعیت (اختیاری)
+        public string? Location { get; set; } 
 
         [MaxLength(200)]
-        public string? BusinessArea { get; set; }  // حوزه فعالیت (اختیاری)
+        public string? BusinessArea { get; set; }  
 
         [MaxLength(50)]
-        public string? EmployeeCount { get; set; }  // تعداد کارکنان (اختیاری)
-
+        public string? EmployeeCount { get; set; } 
         [MaxLength(200)]
-        public string? Website { get; set; }  // وب‌سایت (اختیاری)
+        public string? Website { get; set; }  
 
         [MaxLength(300)]
-        public string? LogoUrl { get; set; }  // لوگوی شرکت (اختیاری)
+        public string? LogoUrl { get; set; } 
 
         [MaxLength(150)]
-        public string? CEOName { get; set; }  // مدیرعامل (اختیاری)
+        public string? CEOName { get; set; }  
 
         [MaxLength(500)]
-        public string? UsedTechnologies { get; set; }  // فناوری‌های مورد استفاده (اختیاری)
+        public string? UsedTechnologies { get; set; }  
 
 
         [MaxLength(800)]
         public string? Description { get; set; }
 
-        // Navigation property
         public virtual User User { get; set; }
     }
 }

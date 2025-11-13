@@ -1,4 +1,5 @@
 ﻿using Jobify.Domain.Models.Company;
+using Jobify.Domain.Models.Job;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -28,6 +29,9 @@ namespace Jobify.Domain.Models.Users
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public virtual CompanyProfile? CompanyProfile { get; set; }
+
+        public ICollection<JobPost> JobPosts { get; set; }
+
 
     }
 }

@@ -1,10 +1,11 @@
-﻿using System;
+﻿using Jobify.Domain.Models.Users;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Jobify.Domain.ViewModels.Job
+namespace Jobify.Domain.Models.Job
 {
     public class JobPost
     {
@@ -31,7 +32,9 @@ namespace Jobify.Domain.ViewModels.Job
 
         public JobPostStatus Status { get; set; } 
         public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
+
+        public int UserId { get; set; }
+        public User User { get; set; }
     }
     public enum JobPostStatus
     {

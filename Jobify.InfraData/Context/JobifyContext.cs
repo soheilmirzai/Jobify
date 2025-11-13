@@ -1,6 +1,6 @@
 ﻿using Jobify.Domain.Models.Company;
+using Jobify.Domain.Models.Job;
 using Jobify.Domain.Models.Users;
-using Jobify.Domain.ViewModels.Job;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

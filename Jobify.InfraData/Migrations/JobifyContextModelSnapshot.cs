@@ -76,40 +76,7 @@ namespace Jobify.InfraData.Migrations
                     b.ToTable("CompanyProfiles");
                 });
 
-            modelBuilder.Entity("Jobify.Domain.Models.Users.User", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("CompanyName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("PasswordHash")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Email")
-                        .IsUnique();
-
-                    b.ToTable("Users");
-                });
-
-            modelBuilder.Entity("Jobify.Domain.ViewModels.Job.City", b =>
+            modelBuilder.Entity("Jobify.Domain.Models.Job.City", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -126,7 +93,7 @@ namespace Jobify.InfraData.Migrations
                     b.ToTable("Cities");
                 });
 
-            modelBuilder.Entity("Jobify.Domain.ViewModels.Job.JobCategory", b =>
+            modelBuilder.Entity("Jobify.Domain.Models.Job.JobCategory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -143,7 +110,7 @@ namespace Jobify.InfraData.Migrations
                     b.ToTable("JobCategories");
                 });
 
-            modelBuilder.Entity("Jobify.Domain.ViewModels.Job.JobPost", b =>
+            modelBuilder.Entity("Jobify.Domain.Models.Job.JobPost", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -191,8 +158,8 @@ namespace Jobify.InfraData.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -200,10 +167,12 @@ namespace Jobify.InfraData.Migrations
 
                     b.HasIndex("CityId");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("JobPosts");
                 });
 
-            modelBuilder.Entity("Jobify.Domain.ViewModels.Job.JobPostSkill", b =>
+            modelBuilder.Entity("Jobify.Domain.Models.Job.JobPostSkill", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -225,6 +194,39 @@ namespace Jobify.InfraData.Migrations
                     b.ToTable("JobPostSkills");
                 });
 
+            modelBuilder.Entity("Jobify.Domain.Models.Users.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("Jobify.Domain.Models.Company.CompanyProfile", b =>
                 {
                     b.HasOne("Jobify.Domain.Models.Users.User", "User")
@@ -236,28 +238,36 @@ namespace Jobify.InfraData.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Jobify.Domain.ViewModels.Job.JobPost", b =>
+            modelBuilder.Entity("Jobify.Domain.Models.Job.JobPost", b =>
                 {
-                    b.HasOne("Jobify.Domain.ViewModels.Job.JobCategory", "Category")
+                    b.HasOne("Jobify.Domain.Models.Job.JobCategory", "Category")
                         .WithMany("JobPosts")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Jobify.Domain.ViewModels.Job.City", "City")
+                    b.HasOne("Jobify.Domain.Models.Job.City", "City")
                         .WithMany("JobPosts")
                         .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Jobify.Domain.Models.Users.User", "User")
+                        .WithMany("JobPosts")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Category");
 
                     b.Navigation("City");
+
+                    b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Jobify.Domain.ViewModels.Job.JobPostSkill", b =>
+            modelBuilder.Entity("Jobify.Domain.Models.Job.JobPostSkill", b =>
                 {
-                    b.HasOne("Jobify.Domain.ViewModels.Job.JobPost", "JobPost")
+                    b.HasOne("Jobify.Domain.Models.Job.JobPost", "JobPost")
                         .WithMany("JobPostSkills")
                         .HasForeignKey("JobPostId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -266,24 +276,26 @@ namespace Jobify.InfraData.Migrations
                     b.Navigation("JobPost");
                 });
 
+            modelBuilder.Entity("Jobify.Domain.Models.Job.City", b =>
+                {
+                    b.Navigation("JobPosts");
+                });
+
+            modelBuilder.Entity("Jobify.Domain.Models.Job.JobCategory", b =>
+                {
+                    b.Navigation("JobPosts");
+                });
+
+            modelBuilder.Entity("Jobify.Domain.Models.Job.JobPost", b =>
+                {
+                    b.Navigation("JobPostSkills");
+                });
+
             modelBuilder.Entity("Jobify.Domain.Models.Users.User", b =>
                 {
                     b.Navigation("CompanyProfile");
-                });
 
-            modelBuilder.Entity("Jobify.Domain.ViewModels.Job.City", b =>
-                {
                     b.Navigation("JobPosts");
-                });
-
-            modelBuilder.Entity("Jobify.Domain.ViewModels.Job.JobCategory", b =>
-                {
-                    b.Navigation("JobPosts");
-                });
-
-            modelBuilder.Entity("Jobify.Domain.ViewModels.Job.JobPost", b =>
-                {
-                    b.Navigation("JobPostSkills");
                 });
 #pragma warning restore 612, 618
         }

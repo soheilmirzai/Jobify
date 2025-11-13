@@ -98,10 +98,11 @@
     <div class="container">
       <div class="section-header">
         <h2 class="section-title">آگهی‌های شغلی شرکت</h2>
-        <button class="btn-add-job">
+        <button  class="btn-add-job" @click="goToCreateJobPost">
           <i class="bi bi-plus-circle me-2"></i>
           افزودن آگهی جدید
         </button>
+
       </div>
 
       <div class="row">
@@ -162,6 +163,10 @@
         router.push("/editcompanyinfopage");
       };
 
+      const goToCreateJobPost = () => {
+        router.push("/CreateJobPost");
+      };
+
       const sampleJobs = ref([
         { title: "توسعه دهنده فرانت‌اند", category: "توسعه نرم‌افزار", location: "تهران", salary: "۱۲-۱۸ میلیون تومان", type: "تمام وقت" },
         { title: "طراح UI/UX", category: "طراحی و گرافیک", location: "اصفهان", salary: "۱۰-۱۵ میلیون تومان", type: "دورکاری" },
@@ -170,7 +175,7 @@
 
       onMounted(fetchProfile);
 
-      return { profile, defaultLogo, goToEditPage, sampleJobs };
+      return { profile, defaultLogo, goToEditPage, sampleJobs, goToCreateJobPost };
     },
   };
 </script>

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Jobify.Domain.ViewModels.Job
+namespace Jobify.Domain.Models.Job
 {
     public class City
     {

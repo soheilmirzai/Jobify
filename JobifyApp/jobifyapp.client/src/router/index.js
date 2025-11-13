@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { ref } from "vue";
 
-export const isLoading = ref(false); // برای کنترل وضعیت لودر جهانی
+export const isLoading = ref(false); // کنترل وضعیت لودر جهانی
 
 const routes = [
   {
@@ -26,6 +26,12 @@ const routes = [
     component: () => import("../pages/EditCompanyInfo.vue"),
     meta: { requiresAuth: true }
   },
+  {
+    path: "/createjobpost",
+    name: "CreateJobPost",
+    component: () => import("../pages/CreateJobPost.vue"),
+    meta: { requiresAuth: true } // فقط شرکت لاگین کرده
+  }
 ];
 
 const router = createRouter({
@@ -33,7 +39,7 @@ const router = createRouter({
   routes
 });
 
-// 🎬 کنترل لودر هنگام تغییر مسیر
+// 🎬 کنترل لودر و اعتبارسنجی توکن قبل از هر تغییر مسیر
 router.beforeEach(async (to, from, next) => {
   isLoading.value = true;
 
@@ -42,10 +48,11 @@ router.beforeEach(async (to, from, next) => {
       const response = await fetch("https://localhost:7261/api/auth/checktoken", {
         credentials: "include"
       });
+
       if (response.ok) {
-        next();
+        next(); // توکن معتبره
       } else {
-        next("/");
+        next("/"); // توکن نامعتبر → هدایت به صفحه اصلی
       }
     } catch {
       next("/");
@@ -56,7 +63,7 @@ router.beforeEach(async (to, from, next) => {
 });
 
 router.afterEach(() => {
-  // کمی تأخیر برای تجربه طبیعی‌تر
+  // کمی تأخیر برای تجربه طبیعی‌تر نمایش لودر
   setTimeout(() => {
     isLoading.value = false;
   }, 400);

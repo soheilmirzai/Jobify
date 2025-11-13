@@ -52,5 +52,59 @@ namespace JobifyApp.Server.Controllers
             return Ok(new { message = "پروفایل با موفقیت ویرایش شد ✅" });
         }
 
+        [HttpGet("job-categories")]
+        public async Task<IActionResult> GetJobCategories()
+        {
+            var categories = await _companyService.GetAllJobCategoriesAsync();
+            return Ok(categories);
+        }
+
+        [HttpGet("cities")]
+        public async Task<IActionResult> GetCities()
+        {
+            var cities = await _companyService.GetAllCitiesAsync();
+            return Ok(cities);
+        }
+
+        [HttpPost("create-jobpost")]
+        public async Task<IActionResult> CreateJobPost([FromBody] CreateJobPostViewModel model)
+        {
+            try
+            {
+                var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+                if (userIdClaim == null)
+                    return Unauthorized(new { message = "شناسه کاربر یافت نشد" });
+
+                int userId = int.Parse(userIdClaim.Value);
+                model.UserId = userId;
+
+                // اعتبارسنجی فیلدهای اجباری
+                if (string.IsNullOrWhiteSpace(model.Title))
+                    return BadRequest(new { message = "عنوان آگهی نمی‌تواند خالی باشد" });
+
+                if (string.IsNullOrWhiteSpace(model.JobDescription))
+                    return BadRequest(new { message = "شرح شغلی نمی‌تواند خالی باشد" });
+
+                if (model.CategoryId <= 0)
+                    return BadRequest(new { message = "دسته‌بندی شغلی معتبر انتخاب نشده است" });
+
+                if (model.CityId <= 0)
+                    return BadRequest(new { message = "شهر یا محل استخدام معتبر انتخاب نشده است" });
+
+                var jobPost = await _companyService.CreateJobPostAsync(model);
+                if (jobPost == null)
+                    return StatusCode(500, new { message = "خطای داخلی سرور هنگام ایجاد آگهی" });
+
+                return Ok(new { message = "آگهی با موفقیت ثبت شد ✅", jobPostId = jobPost.Id });
+            }
+            catch (Exception ex)
+            {
+                // در حالت توسعه می‌توانید StackTrace هم اضافه کنید
+                return StatusCode(500, new { message = "خطای داخلی سرور: " + ex.Message });
+            }
+        }
+
+
+
     }
 }

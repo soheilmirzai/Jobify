@@ -1,4 +1,5 @@
-﻿using Jobify.Domain.ViewModels.Company;
+﻿using Jobify.Domain.Models.Job;
+using Jobify.Domain.ViewModels.Company;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,5 +12,12 @@ namespace Jobify.Application.Interfaces
     {
         Task<CompanyProfileViewModel?> GetProfileByUserIdAsync(int userId);
         Task<bool> UpdateProfileAsync(int userId, CompanyProfileEditViewModel model);
+
+         Task<JobPost?> CreateJobPostAsync(CreateJobPostViewModel model);
+        Task<IEnumerable<JobCategory>> GetAllJobCategoriesAsync();
+
+
+        Task<IEnumerable<City>> GetAllCitiesAsync();
+       
     }
 }

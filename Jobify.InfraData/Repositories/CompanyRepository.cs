@@ -1,5 +1,6 @@
 ﻿using Jobify.Domain.Interfaces;
 using Jobify.Domain.Models.Company;
+using Jobify.Domain.Models.Job;
 using Jobify.Domain.Models.Users;
 using Jobify.InfraData.Context;
 using Microsoft.EntityFrameworkCore;
@@ -62,6 +63,23 @@ namespace Jobify.InfraData.Repositories
             _context.Users.Update(existingUser);
             await _context.SaveChangesAsync();
             return true;
+        }
+
+        public async Task<JobPost> CreateJobPostAsync(JobPost jobPost)
+        {
+            await _context.JobPosts.AddAsync(jobPost);
+            await _context.SaveChangesAsync();
+            return jobPost;
+        }
+
+        public async Task<IEnumerable<JobCategory>> GetAllCategoriesAsync()
+        {
+            return await _context.JobCategories.AsNoTracking().ToListAsync();
+        }
+
+        public async Task<IEnumerable<City>> GetAllCitiesAsync()
+        {
+            return await _context.Cities.AsNoTracking().ToListAsync();
         }
     }
 }

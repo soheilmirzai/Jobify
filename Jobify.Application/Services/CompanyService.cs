@@ -1,5 +1,6 @@
 ﻿using Jobify.Application.Interfaces;
 using Jobify.Domain.Interfaces;
+using Jobify.Domain.Models.Job;
 using Jobify.Domain.ViewModels.Company;
 using System;
 using System.Collections.Generic;
@@ -111,6 +112,39 @@ namespace Jobify.Application.Services
             await _companyRepository.UpdateCompanyProfileAsync(profile);
             return true;
         }
+        public async Task<IEnumerable<JobCategory>> GetAllJobCategoriesAsync()
+        {
+            return await _companyRepository.GetAllCategoriesAsync();
+        }
 
+        public async Task<IEnumerable<City>> GetAllCitiesAsync()
+        {
+            return await _companyRepository.GetAllCitiesAsync();
+        }
+        public async Task<JobPost?> CreateJobPostAsync(CreateJobPostViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.Title) || string.IsNullOrWhiteSpace(model.JobDescription))
+                return null;
+
+            var jobPost = new JobPost
+            {
+                Title = model.Title.Trim(),
+                JobDescription = model.JobDescription.Trim(),
+                CategoryId = model.CategoryId,
+                CityId = model.CityId,
+                SalaryRange = model.SalaryRange,
+                EmploymentType = model.EmploymentType,
+                GenderRequirement = model.GenderRequirement,
+                MilitaryStatus = model.MilitaryStatus,
+                MinExperience = model.MinExperience,
+                MinEducation = model.MinEducation,
+                Status = JobPostStatus.UnderReview,
+                CreatedAt = DateTime.UtcNow,
+                UserId = model.UserId,
+                JobPostSkills = model.Skills.Select(s => new JobPostSkill { SkillName = s.Trim() }).ToList()
+            };
+
+            return await _companyRepository.CreateJobPostAsync(jobPost);
+        }
     }
 }

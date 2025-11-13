@@ -1,4 +1,5 @@
 ﻿using Jobify.Domain.Models.Company;
+using Jobify.Domain.Models.Job;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +12,8 @@ namespace Jobify.Domain.Interfaces
     {
         Task<CompanyProfile?> GetCompanyProfileByUserIdAsync(int userId);
         Task<bool> UpdateCompanyProfileAsync(CompanyProfile profile);
-
+        Task<JobPost> CreateJobPostAsync(JobPost jobPost);
+        Task<IEnumerable<JobCategory>> GetAllCategoriesAsync();
+        Task<IEnumerable<City>> GetAllCitiesAsync();
     }
 }
