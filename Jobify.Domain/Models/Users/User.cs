@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Jobify.Domain.Models.Company;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -26,5 +27,7 @@ namespace Jobify.Domain.Models.Users
         public string PasswordHash { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public virtual CompanyProfile? CompanyProfile { get; set; }
+
     }
 }

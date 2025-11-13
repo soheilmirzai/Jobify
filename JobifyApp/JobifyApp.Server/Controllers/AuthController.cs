@@ -1,9 +1,12 @@
 ﻿using Jobify.Application.Interfaces;
+using Jobify.Application.Services;
 using Jobify.Domain.ViewModels.User;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 
 namespace JobifyApp.Server.Controllers
@@ -115,6 +118,10 @@ namespace JobifyApp.Server.Controllers
             }
             return Ok(new { message = "خروج انجام شد" });
         }
+
+
+
+      
 
 
 

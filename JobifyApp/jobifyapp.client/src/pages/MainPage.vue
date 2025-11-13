@@ -86,7 +86,6 @@
             <div class="job-header">
               <div class="job-category-side">
                 <span class="job-category">توسعه نرم‌افزار</span>
-                <span class="job-date">5 روز پیش</span>
               </div>
               <img src="https://cdn.pixabay.com/photo/2017/01/08/21/11/logo-1964128_1280.png" alt="Company Logo" class="company-logo">
               <div class="job-info">
@@ -120,7 +119,6 @@
             <div class="job-header">
               <div class="job-category-side">
                 <span class="job-category">طراحی و گرافیک</span>
-                <span class="job-date">3 روز پیش</span>
               </div>
               <img src="https://cdn.pixabay.com/photo/2016/11/07/13/04/yoga-1805784_1280.png" alt="Company Logo" class="company-logo">
               <div class="job-info">
@@ -154,7 +152,6 @@
             <div class="job-header">
               <div class="job-category-side">
                 <span class="job-category">بازاریابی و فروش</span>
-                <span class="job-date">1 روز پیش</span>
               </div>
               <img src="https://cdn.pixabay.com/photo/2016/11/18/19/01/paris-1836412_1280.jpg" alt="Company Logo" class="company-logo">
               <div class="job-info">
@@ -188,7 +185,6 @@
             <div class="job-header">
               <div class="job-category-side">
                 <span class="job-category">مالی و حسابداری</span>
-                <span class="job-date">6 روز پیش</span>
               </div>
               <img src="https://cdn.pixabay.com/photo/2016/11/18/19/01/paris-1836412_1280.jpg" alt="Company Logo" class="company-logo">
               <div class="job-info">

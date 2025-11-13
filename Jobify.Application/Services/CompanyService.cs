@@ -1,0 +1,47 @@
+﻿using Jobify.Application.Interfaces;
+using Jobify.Domain.Interfaces;
+using Jobify.Domain.ViewModels.Company;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Jobify.Application.Services
+{
+    public class CompanyService : ICompanyService
+    {
+        private readonly ICompanyRepository _companyRepository;
+        private readonly IUserRepository _userRepository;
+
+        public CompanyService(ICompanyRepository companyRepository, IUserRepository userRepository)
+        {
+            _companyRepository = companyRepository;
+            _userRepository = userRepository;
+        }
+
+        public async Task<CompanyProfileViewModel?> GetProfileByUserIdAsync(int userId)
+        {
+            var user = await _userRepository.GetUserByIdAsync(userId);
+            if (user == null) return null;
+
+            var profile = await _companyRepository.GetCompanyProfileByUserIdAsync(userId);
+            if (profile == null) return null;
+
+            return new CompanyProfileViewModel
+            {
+                CompanyName = user.CompanyName,
+                EstablishedYear = profile.EstablishedYear,
+                Location = profile.Location,
+                BusinessArea = profile.BusinessArea,
+                EmployeeCount = profile.EmployeeCount,
+                Website = profile.Website,
+                LogoUrl = profile.LogoUrl,
+                CEOName = profile.CEOName,
+                UsedTechnologies = profile.UsedTechnologies,
+                Email = user.Email,
+                Description =profile.Description,
+            };
+        }
+    }
+}

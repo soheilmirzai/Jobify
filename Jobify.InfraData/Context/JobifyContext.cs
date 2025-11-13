@@ -1,4 +1,5 @@
-﻿using Jobify.Domain.Models.Users;
+﻿using Jobify.Domain.Models.Company;
+using Jobify.Domain.Models.Users;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -14,12 +15,21 @@ namespace Jobify.InfraData.Context
             : base(options) { }
 
         public DbSet<User> Users { get; set; }
+        public DbSet<CompanyProfile> CompanyProfiles { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.CompanyProfile)            
+                .WithOne(cp => cp.User)                 
+                .HasForeignKey<CompanyProfile>(cp => cp.UserId) 
+                .OnDelete(DeleteBehavior.Cascade);     
         }
+
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Jobify.Application.Interfaces;
 using Jobify.Domain.Interfaces;
+using Jobify.Domain.Models.Company;
 using Jobify.Domain.Models.Users;
 using Jobify.Domain.ViewModels.User;
 using Microsoft.Extensions.Configuration;
@@ -42,6 +43,7 @@ namespace Jobify.Application.Services
                 if (await _repository.IsEmailExist(model.Email))
                     return RegisterUserResult.EmailExists;
 
+                // 1️⃣ ایجاد کاربر جدید
                 var user = new User
                 {
                     CompanyName = model.CompanyName.Trim(),
@@ -49,10 +51,29 @@ namespace Jobify.Application.Services
                     PasswordHash = HashPassword(model.Password)
                 };
 
-                var created = await _repository.CreateUserAsync(user);
-                return created is null
-                    ? RegisterUserResult.Error
-                    : RegisterUserResult.Success;
+                var createdUser = await _repository.CreateUserAsync(user);
+                if (createdUser is null)
+                    return RegisterUserResult.Error;
+
+                // 2️⃣ ایجاد پروفایل شرکت خالی برای کاربر جدید
+                var companyProfile = new CompanyProfile
+                {
+                    UserId = createdUser.Id,
+                    // فیلدها خالی می‌مانند تا بعداً کاربر خودش پر کند
+                    EstablishedYear = null,
+                    Location = null,
+                    BusinessArea = null,
+                    EmployeeCount = null,
+                    Website = null,
+                    LogoUrl = null,
+                    CEOName = null,
+                    UsedTechnologies = null
+                };
+
+                await _repository.CreateCompanyProfileAsync(companyProfile);
+
+                // 3️⃣ ثبت موفق
+                return RegisterUserResult.Success;
             }
             catch
             {

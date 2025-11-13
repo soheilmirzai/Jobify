@@ -1,4 +1,5 @@
-﻿using Jobify.Domain.Models.Users;
+﻿using Jobify.Domain.Models.Company;
+using Jobify.Domain.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +13,8 @@ namespace Jobify.Domain.Interfaces
         Task<bool> IsEmailExist(string email);
         Task<User?> CreateUserAsync(User user);
         Task<User?> GetByEmailAsync(string email);
+        Task<CompanyProfile?> CreateCompanyProfileAsync(CompanyProfile profile);
+        Task<User?> GetUserByIdAsync(int userId);
 
     }
 }

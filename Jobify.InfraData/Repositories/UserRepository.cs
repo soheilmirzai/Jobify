@@ -1,4 +1,5 @@
 ﻿using Jobify.Domain.Interfaces;
+using Jobify.Domain.Models.Company;
 using Jobify.Domain.Models.Users;
 using Jobify.InfraData.Context;
 using Microsoft.EntityFrameworkCore;
@@ -37,10 +38,31 @@ namespace Jobify.InfraData.Repositories
                 return null;
             }
         }
+        public async Task<CompanyProfile?> CreateCompanyProfileAsync(CompanyProfile profile)
+        {
+            try
+            {
+                await _context.CompanyProfiles.AddAsync(profile);
+                await _context.SaveChangesAsync();
+                return profile;
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         public async Task<User?> GetByEmailAsync(string email)
         {
             return await _context.Users.FirstOrDefaultAsync(u => u.Email == email.ToLower());
+        }
+
+        public async Task<User?> GetUserByIdAsync(int userId)
+        {
+            return await _context.Users
+                .AsNoTracking()   
+                .Include(u => u.CompanyProfile)
+                .FirstOrDefaultAsync(u => u.Id == userId);
         }
     }
 }
