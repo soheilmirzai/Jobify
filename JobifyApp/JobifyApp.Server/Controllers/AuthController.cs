@@ -71,17 +71,22 @@ namespace JobifyApp.Server.Controllers
             {
                 HttpOnly = true,
                 Secure = false, // فقط برای تست روی localhost، بعداً در Production true باشد
-                SameSite = SameSiteMode.Lax, // اجازه می‌دهد کوکی بین پورت‌ها ارسال شود
+                SameSite = SameSiteMode.Lax,
                 Expires = DateTime.UtcNow.AddDays(7)
             };
             Response.Cookies.Append("token", result.Token, cookieOptions);
 
-
-            return Ok(new { message = "ورود با موفقیت انجام شد" });
+            // 🔹 بازگرداندن نقش کاربر به فرانت
+            return Ok(new
+            {
+                message = "ورود با موفقیت انجام شد",
+                role = result.UserRole   // ← اطمینان حاصل کن که LoginAsync نقش را هم برمی‌گرداند
+            });
         }
 
+
         [HttpGet("checktoken")]
-        public IActionResult CheckToken()
+        public IActionResult CheckToken(string role = null)
         {
             var token = Request.Cookies["token"];
             if (string.IsNullOrEmpty(token))
@@ -92,7 +97,7 @@ namespace JobifyApp.Server.Controllers
                 var handler = new JwtSecurityTokenHandler();
                 var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]);
 
-                handler.ValidateToken(token, new TokenValidationParameters
+                var principal = handler.ValidateToken(token, new TokenValidationParameters
                 {
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(key),
@@ -101,13 +106,22 @@ namespace JobifyApp.Server.Controllers
                     ClockSkew = TimeSpan.Zero
                 }, out SecurityToken validatedToken);
 
-                return Ok();
+                // چک رول
+                if (!string.IsNullOrEmpty(role))
+                {
+                    var userRole = principal.FindFirst(ClaimTypes.Role)?.Value;
+                    if (userRole != role)
+                        return Unauthorized();
+                }
+
+                return Ok(new { role = principal.FindFirst(ClaimTypes.Role)?.Value });
             }
             catch
             {
                 return Unauthorized();
             }
         }
+
 
         [HttpPost("logout")]
         public IActionResult Logout()

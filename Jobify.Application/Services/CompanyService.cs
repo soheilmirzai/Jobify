@@ -32,7 +32,8 @@ namespace Jobify.Application.Services
 
             return new CompanyProfileViewModel
             {
-                CompanyName = user.CompanyName,
+                FullName=user.FullName,
+                CompanyName = profile.CompanyName,
                 EstablishedYear = profile.EstablishedYear,
                 Location = profile.Location,
                 BusinessArea = profile.BusinessArea,
@@ -63,7 +64,7 @@ namespace Jobify.Application.Services
             if (profile == null) return false;
 
             // --- به‌روزرسانی اطلاعات کاربر ---
-            user.CompanyName = model.CompanyName.Trim();
+            user.FullName = model.FullName.Trim();
             user.Email = model.Email.Trim().ToLower();
             if (!string.IsNullOrEmpty(model.NewPassword))
                 user.PasswordHash = HashPassword(model.NewPassword);
@@ -71,6 +72,7 @@ namespace Jobify.Application.Services
             await _userRepository.UpdateUserAsync(user);
 
             // --- به‌روزرسانی اطلاعات شرکت ---
+            profile.CompanyName = model.CompanyName;
             profile.EstablishedYear = model.EstablishedYear;
             profile.Location = model.Location;
             profile.BusinessArea = model.BusinessArea;
@@ -126,6 +128,11 @@ namespace Jobify.Application.Services
             if (string.IsNullOrWhiteSpace(model.Title) || string.IsNullOrWhiteSpace(model.JobDescription))
                 return null;
 
+            var company = await _companyRepository.GetCompanyByUserIdAsync(model.UserId);
+            if (company == null)
+                return null; 
+
+            // ساخت آگهی جدید
             var jobPost = new JobPost
             {
                 Title = model.Title.Trim(),
@@ -141,11 +148,17 @@ namespace Jobify.Application.Services
                 Status = JobPostStatus.UnderReview,
                 CreatedAt = DateTime.UtcNow,
                 UserId = model.UserId,
-                JobPostSkills = model.Skills.Select(s => new JobPostSkill { SkillName = s.Trim() }).ToList()
+                CompanyId = company.Id, // 🔹 ارتباط با شرکت
+                JobPostSkills = model.Skills
+                    .Where(s => !string.IsNullOrWhiteSpace(s))
+                    .Select(s => new JobPostSkill { SkillName = s.Trim() })
+                    .ToList()
             };
 
+            // ذخیره در دیتابیس
             return await _companyRepository.CreateJobPostAsync(jobPost);
         }
+
 
 
         public async Task<List<JobPostViewModel>> GetCompanyJobPostsAsync(int userId)

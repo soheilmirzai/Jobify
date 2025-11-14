@@ -9,6 +9,7 @@ namespace Jobify.Domain.ViewModels.Company
     public class CompanyProfileViewModel
     {
         public string? Description { get; set; }
+        public string? FullName { get; set; }
 
         public string? CompanyName { get; set; }
         public int? EstablishedYear { get; set; }

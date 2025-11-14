@@ -13,7 +13,7 @@ namespace Jobify.InfraData.Context
         public JobifyContext CreateDbContext(string[] args)
         {
             var optionsBuilder = new DbContextOptionsBuilder<JobifyContext>();
-            optionsBuilder.UseSqlServer("Server=.;Database=JobifyDb;Trusted_Connection=True;TrustServerCertificate=True");
+            optionsBuilder.UseSqlServer("Server=.;Database=JobifyDb2;Trusted_Connection=True;TrustServerCertificate=True");
 
             return new JobifyContext(optionsBuilder.Options);
         }

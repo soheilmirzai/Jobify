@@ -86,11 +86,12 @@
             <div class="job-header">
               <div class="job-category-side">
                 <span class="job-category">توسعه نرم‌افزار</span>
+                <span class="job-status status-pending">در حال بررسی</span>
               </div>
               <img src="https://cdn.pixabay.com/photo/2017/01/08/21/11/logo-1964128_1280.png" alt="Company Logo" class="company-logo">
               <div class="job-info">
                 <h3 class="job-title">توسعه دهنده فرانت‌اند</h3>
-                <p class="company-name">شرکت فناوری اطلاعات نوآوران</p>
+                <p class="company-name-small">شرکت فناوری اطلاعات نوآوران</p>
               </div>
             </div>
             <div class="job-details">
@@ -119,11 +120,12 @@
             <div class="job-header">
               <div class="job-category-side">
                 <span class="job-category">طراحی و گرافیک</span>
+                <span class="job-status status-approved">تایید شده</span>
               </div>
               <img src="https://cdn.pixabay.com/photo/2016/11/07/13/04/yoga-1805784_1280.png" alt="Company Logo" class="company-logo">
               <div class="job-info">
                 <h3 class="job-title">طراح UI/UX</h3>
-                <p class="company-name">استودیو طراحی پیکسل</p>
+                <p class="company-name-small">استودیو طراحی پیکسل</p>
               </div>
             </div>
             <div class="job-details">
@@ -152,11 +154,12 @@
             <div class="job-header">
               <div class="job-category-side">
                 <span class="job-category">بازاریابی و فروش</span>
+                <span class="job-status status-rejected">رد شده</span>
               </div>
               <img src="https://cdn.pixabay.com/photo/2016/11/18/19/01/paris-1836412_1280.jpg" alt="Company Logo" class="company-logo">
               <div class="job-info">
                 <h3 class="job-title">متخصص بازاریابی دیجیتال</h3>
-                <p class="company-name">آژانس تبلیغاتی آوازه</p>
+                <p class="company-name-small">آژانس تبلیغاتی آوازه</p>
               </div>
             </div>
             <div class="job-details">
@@ -185,11 +188,12 @@
             <div class="job-header">
               <div class="job-category-side">
                 <span class="job-category">مالی و حسابداری</span>
+                <span class="job-status status-approved">تایید شده</span>
               </div>
               <img src="https://cdn.pixabay.com/photo/2016/11/18/19/01/paris-1836412_1280.jpg" alt="Company Logo" class="company-logo">
               <div class="job-info">
                 <h3 class="job-title">حسابدار ارشد</h3>
-                <p class="company-name">موسسه حسابداری رایان</p>
+                <p class="company-name-small">موسسه حسابداری رایان</p>
               </div>
             </div>
             <div class="job-details">

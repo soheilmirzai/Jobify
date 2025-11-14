@@ -9,6 +9,8 @@ namespace JobifyApp.Server.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "CompanyUser")]
+
     public class CompanyController : ControllerBase
     {
         private readonly ICompanyService _companyService;

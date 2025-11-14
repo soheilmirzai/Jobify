@@ -44,7 +44,7 @@ namespace Jobify.InfraData.Repositories
             if (existingUser == null)
                 return false;
 
-            existingUser.CompanyName = updatedUser.CompanyName;
+            existingUser.FullName = updatedUser.FullName;
             existingUser.Email = updatedUser.Email;
             if (!string.IsNullOrWhiteSpace(updatedUser.PasswordHash))
                 existingUser.PasswordHash = updatedUser.PasswordHash;

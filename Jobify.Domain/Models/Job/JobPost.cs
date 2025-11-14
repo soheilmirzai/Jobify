@@ -1,4 +1,5 @@
-﻿using Jobify.Domain.Models.Users;
+﻿using Jobify.Domain.Models.Company;
+using Jobify.Domain.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,6 +36,9 @@ namespace Jobify.Domain.Models.Job
 
         public int UserId { get; set; }
         public User User { get; set; }
+
+        public int CompanyId { get; set; }
+        public CompanyProfile Company { get; set; }
     }
     public enum JobPostStatus
     {

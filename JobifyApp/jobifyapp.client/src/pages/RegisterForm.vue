@@ -49,27 +49,34 @@
             </div>
           </div>
 
-          <div class="form-options">
-            <div class="checkbox-container">
-              <input type="checkbox" id="rememberMe" v-model="rememberMe" />
-              <label for="rememberMe">مرا به خاطر بسپار</label>
-            </div>
-            <a href="#" class="forgot-link">فراموشی رمز عبور؟</a>
-          </div>
-
           <button type="submit" class="btn-primary" :disabled="isLoading">
-            <span v-if="isLoading">
-              <i class="bi bi-arrow-repeat spin"></i> در حال ورود...
-            </span>
-            <span v-else>
-              <i class="bi bi-box-arrow-in-left me-2"></i> ورود به حساب
-            </span>
+            <span v-if="isLoading"><i class="bi bi-arrow-repeat spin"></i> در حال ورود...</span>
+            <span v-else><i class="bi bi-box-arrow-in-left me-2"></i> ورود به حساب</span>
           </button>
         </form>
 
         <!-- Register Form -->
         <form v-else class="auth-form" @submit.prevent="submitRegister">
+          <!-- نقش -->
           <div class="form-group">
+            <label class="form-label">نوع حساب</label>
+            <select v-model="role" class="form-control" required>
+              <option value="User">کاربر معمولی</option>
+              <option value="CompanyUser">شرکت / سازمان</option>
+            </select>
+          </div>
+
+          <!-- Full Name -->
+          <div class="form-group">
+            <label for="fullName" class="form-label">نام کامل</label>
+            <div class="input-group">
+              <i class="bi bi-person input-icon"></i>
+              <input v-model="fullName" type="text" class="form-control" id="fullName" placeholder="نام و نام خانوادگی خود را وارد کنید" required />
+            </div>
+          </div>
+
+          <!-- Company Name -->
+          <div class="form-group" v-if="role === 'CompanyUser'">
             <label for="companyName" class="form-label">نام شرکت یا سازمان</label>
             <div class="input-group">
               <i class="bi bi-building input-icon"></i>
@@ -107,60 +114,46 @@
             </div>
           </div>
 
-          <div class="form-options">
-            <div class="checkbox-container">
-              <input type="checkbox" id="agreeTerms" v-model="agreeTerms" />
-              <label for="agreeTerms">با <a href="#" class="forgot-link">قوانین و شرایط</a> موافقم</label>
-            </div>
-          </div>
-
           <button type="submit" class="btn-primary" :disabled="isLoading">
-            <span v-if="isLoading">
-              <i class="bi bi-arrow-repeat spin"></i> در حال ثبت‌نام...
-            </span>
-            <span v-else>
-              <i class="bi bi-person-plus me-2"></i> ایجاد حساب
-            </span>
+            <span v-if="isLoading"><i class="bi bi-arrow-repeat spin"></i> در حال ثبت‌نام...</span>
+            <span v-else><i class="bi bi-person-plus me-2"></i> ایجاد حساب</span>
           </button>
         </form>
       </div>
     </div>
   </main>
 </template>
+
 <script>
   import { ref } from "vue";
   import { useRouter } from "vue-router";
   import api from "../api/axios";
   import { useToast } from "vue-toastification";
-  import { isLoggedIn } from "../store/auth"; // ⚡ import store
+  import { isLoggedIn } from "../store/auth";
 
   export default {
     setup() {
       const toast = useToast();
       const router = useRouter();
+
       const showLogin = ref(true);
 
-      // فیلدها
-      const companyName = ref("");
       const email = ref("");
       const password = ref("");
       const confirmPassword = ref("");
-      const agreeTerms = ref(false);
-      const rememberMe = ref(false);
-      const isLoading = ref(false);
+      const fullName = ref("");      // ⭐ نام کامل اضافه شد
+      const companyName = ref("");
+      const role = ref("User");      // نقش
 
-      // وضعیت نمایش پسورد
+      const isLoading = ref(false);
       const loginPasswordType = ref("password");
       const registerPasswordType = ref("password");
       const confirmPasswordType = ref("password");
 
       const togglePassword = (type) => {
-        if (type === "login")
-          loginPasswordType.value = loginPasswordType.value === "password" ? "text" : "password";
-        else if (type === "register")
-          registerPasswordType.value = registerPasswordType.value === "password" ? "text" : "password";
-        else
-          confirmPasswordType.value = confirmPasswordType.value === "password" ? "text" : "password";
+        if (type === "login") loginPasswordType.value = loginPasswordType.value === "password" ? "text" : "password";
+        else if (type === "register") registerPasswordType.value = registerPasswordType.value === "password" ? "text" : "password";
+        else confirmPasswordType.value = confirmPasswordType.value === "password" ? "text" : "password";
       };
 
       // ورود
@@ -169,24 +162,24 @@
           toast.error("لطفاً همه فیلدها را پر کنید");
           return;
         }
-
         isLoading.value = true;
+
         try {
-          const response = await api.post("/auth/login", {
-            email: email.value,
-            password: password.value
-          }, { withCredentials: true });
+          const response = await api.post("/auth/login", { email: email.value, password: password.value }, { withCredentials: true });
 
           if (response.status === 200) {
-            toast.success("ورود با موفقیت انجام شد ✅");
-            isLoggedIn.value = true; // ⚡ وضعیت لاگین را در استور و localStorage ذخیره می‌کنیم
-            localStorage.setItem("isLoggedIn", "true"); // ذخیره وضعیت ورود در localStorage
-            router.push("/companypage");
+            toast.success("ورود موفقیت‌آمیز بود");
+            isLoggedIn.value = true;
+            localStorage.setItem("isLoggedIn", "true");
+
+            const userRole = response.data.role;
+
+            if (userRole === "Admin") router.push("/adminpage");
+            else if (userRole === "CompanyUser") router.push("/companypage");
+            else router.push("/userpage");
           }
         } catch (error) {
-          const data = error.response?.data;
-          const msg = data?.message || "خطا در ارتباط با سرور";
-          toast.error(msg);
+          toast.error(error.response?.data?.message || "خطا در ارتباط با سرور");
         } finally {
           isLoading.value = false;
         }
@@ -194,7 +187,7 @@
 
       // ثبت نام
       const submitRegister = async () => {
-        if (!companyName.value || !email.value || !password.value || !confirmPassword.value) {
+        if (!fullName.value || !email.value || !password.value || !confirmPassword.value) {
           toast.error("لطفاً همه فیلدها را پر کنید");
           return;
         }
@@ -202,38 +195,29 @@
           toast.error("رمز عبور و تکرار آن یکسان نیستند");
           return;
         }
-        if (!agreeTerms.value) {
-          toast.error("باید با قوانین و شرایط موافقت کنید");
+
+        if (role.value === "CompanyUser" && !companyName.value) {
+          toast.error("نام شرکت را وارد کنید");
           return;
         }
 
         isLoading.value = true;
+
         try {
           const response = await api.post("/auth/register", {
+            fullName: fullName.value,    // ⭐ ارسال نام کامل
             companyName: companyName.value,
             email: email.value,
-            password: password.value
+            password: password.value,
+            role: role.value
           });
 
           if (response.status === 201) {
-            toast.success("ثبت‌نام با موفقیت انجام شد ✅");
-            companyName.value = "";
-            email.value = "";
-            password.value = "";
-            confirmPassword.value = "";
-            agreeTerms.value = false;
+            toast.success("ثبت‌نام با موفقیت انجام شد");
             showLogin.value = true;
           }
         } catch (error) {
-          const data = error.response?.data;
-          if (data?.errors) {
-            Object.entries(data.errors).forEach(([field, messages]) => {
-              messages.forEach(msg => toast.error(msg));
-            });
-          } else {
-            const msg = data?.message || "خطا در ارتباط با سرور";
-            toast.error(msg);
-          }
+          toast.error(error.response?.data?.message || "خطا در سرور");
         } finally {
           isLoading.value = false;
         }
@@ -241,12 +225,12 @@
 
       return {
         showLogin,
-        companyName,
         email,
         password,
         confirmPassword,
-        agreeTerms,
-        rememberMe,
+        fullName,          // اضافه شده
+        companyName,
+        role,
         loginPasswordType,
         registerPasswordType,
         confirmPasswordType,
@@ -258,8 +242,6 @@
     }
   };
 </script>
-
-
 
 <style scoped>
   .spin {

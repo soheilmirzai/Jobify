@@ -32,7 +32,14 @@ namespace Jobify.InfraData.Context
                 .HasOne(u => u.CompanyProfile)            
                 .WithOne(cp => cp.User)                 
                 .HasForeignKey<CompanyProfile>(cp => cp.UserId) 
-                .OnDelete(DeleteBehavior.Cascade);     
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<JobPost>()
+    .HasOne(j => j.Company)
+    .WithMany(c => c.JobPosts)
+    .HasForeignKey(j => j.CompanyId)
+    .OnDelete(DeleteBehavior.Restrict); 
+
         }
 
     }

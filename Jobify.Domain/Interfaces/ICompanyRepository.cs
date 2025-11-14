@@ -20,5 +20,6 @@ namespace Jobify.Domain.Interfaces
         Task<JobPost?> UpdateJobPostAsync(JobPost jobPost);
         Task<bool> IsJobPostOwnerAsync(int jobPostId, int userId);
         Task<bool> DeleteJobPostAsync(int jobPostId);
+        Task<CompanyProfile?> GetCompanyByUserIdAsync(int userId);
     }
 }

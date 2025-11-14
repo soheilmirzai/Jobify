@@ -38,6 +38,9 @@ namespace Jobify.InfraData.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("CompanyName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Description")
                         .HasMaxLength(800)
                         .HasColumnType("nvarchar(800)");
@@ -124,6 +127,9 @@ namespace Jobify.InfraData.Migrations
                     b.Property<int>("CityId")
                         .HasColumnType("int");
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -167,6 +173,8 @@ namespace Jobify.InfraData.Migrations
 
                     b.HasIndex("CityId");
 
+                    b.HasIndex("CompanyId");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("JobPosts");
@@ -202,11 +210,6 @@ namespace Jobify.InfraData.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CompanyName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -215,7 +218,16 @@ namespace Jobify.InfraData.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -252,6 +264,12 @@ namespace Jobify.InfraData.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Jobify.Domain.Models.Company.CompanyProfile", "Company")
+                        .WithMany("JobPosts")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Jobify.Domain.Models.Users.User", "User")
                         .WithMany("JobPosts")
                         .HasForeignKey("UserId")
@@ -261,6 +279,8 @@ namespace Jobify.InfraData.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("City");
+
+                    b.Navigation("Company");
 
                     b.Navigation("User");
                 });
@@ -274,6 +294,11 @@ namespace Jobify.InfraData.Migrations
                         .IsRequired();
 
                     b.Navigation("JobPost");
+                });
+
+            modelBuilder.Entity("Jobify.Domain.Models.Company.CompanyProfile", b =>
+                {
+                    b.Navigation("JobPosts");
                 });
 
             modelBuilder.Entity("Jobify.Domain.Models.Job.City", b =>

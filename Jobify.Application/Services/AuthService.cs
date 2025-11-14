@@ -33,7 +33,7 @@ namespace Jobify.Application.Services
             if (model == null ||
                 string.IsNullOrWhiteSpace(model.Email) ||
                 string.IsNullOrWhiteSpace(model.Password) ||
-                string.IsNullOrWhiteSpace(model.CompanyName))
+                string.IsNullOrWhiteSpace(model.FullName))
             {
                 return RegisterUserResult.InvalidInput;
             }
@@ -43,23 +43,27 @@ namespace Jobify.Application.Services
                 if (await _repository.IsEmailExist(model.Email))
                     return RegisterUserResult.EmailExists;
 
-                // 1️⃣ ایجاد کاربر جدید
+                // 1️⃣ ایجاد کاربر جدید با نقش ارسالی
                 var user = new User
                 {
-                    CompanyName = model.CompanyName.Trim(),
+                    FullName = model.FullName.Trim(),
                     Email = model.Email.Trim().ToLower(),
-                    PasswordHash = HashPassword(model.Password)
+                    PasswordHash = HashPassword(model.Password),
+
+                    // ⚡ نقش کاربر: User یا CompanyUser
+                    Role = string.IsNullOrWhiteSpace(model.Role)
+                        ? "User"
+                        : model.Role.Trim()
                 };
 
                 var createdUser = await _repository.CreateUserAsync(user);
                 if (createdUser is null)
                     return RegisterUserResult.Error;
 
-                // 2️⃣ ایجاد پروفایل شرکت خالی برای کاربر جدید
+                // 2️⃣ ایجاد پروفایل شرکت
                 var companyProfile = new CompanyProfile
                 {
                     UserId = createdUser.Id,
-                    // فیلدها خالی می‌مانند تا بعداً کاربر خودش پر کند
                     EstablishedYear = null,
                     Location = null,
                     BusinessArea = null,
@@ -72,7 +76,6 @@ namespace Jobify.Application.Services
 
                 await _repository.CreateCompanyProfileAsync(companyProfile);
 
-                // 3️⃣ ثبت موفق
                 return RegisterUserResult.Success;
             }
             catch
@@ -104,8 +107,14 @@ namespace Jobify.Application.Services
             // ایجاد JWT
             var token = GenerateJwtToken(user);
 
-            return new AuthResult { Success = true, Token = token };
+            return new AuthResult
+            {
+                Success = true,
+                Token = token,
+                UserRole = user.Role    // 🔹 ست کردن نقش کاربر
+            };
         }
+
 
         private string GenerateJwtToken(User user)
         {
@@ -114,10 +123,11 @@ namespace Jobify.Application.Services
             {
                 Subject = new ClaimsIdentity(new[]
                 {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Name, user.CompanyName)
-            }),
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Email, user.Email),
+            new Claim(ClaimTypes.Name, user.FullName),
+            new Claim(ClaimTypes.Role, user.Role)   // ⭐ اضافه شد
+        }),
                 Expires = DateTime.UtcNow.AddHours(2),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
             };
@@ -126,6 +136,7 @@ namespace Jobify.Application.Services
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
+
 
 
     }

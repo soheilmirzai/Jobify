@@ -43,7 +43,7 @@ namespace Jobify.InfraData.Repositories
             existingProfile.CEOName = updatedProfile.CEOName;
             existingProfile.UsedTechnologies = updatedProfile.UsedTechnologies;
             existingProfile.Description = updatedProfile.Description;
-
+            existingProfile.CompanyName = updatedProfile.CompanyName;
             _context.CompanyProfiles.Update(existingProfile);
             await _context.SaveChangesAsync();
             return true;
@@ -55,7 +55,7 @@ namespace Jobify.InfraData.Repositories
             if (existingUser == null)
                 return false;
 
-            existingUser.CompanyName = updatedUser.CompanyName;
+            existingUser.FullName = updatedUser.FullName;
             existingUser.Email = updatedUser.Email;
             if (!string.IsNullOrWhiteSpace(updatedUser.PasswordHash))
                 existingUser.PasswordHash = updatedUser.PasswordHash;
@@ -75,6 +75,13 @@ namespace Jobify.InfraData.Repositories
         public async Task<IEnumerable<JobCategory>> GetAllCategoriesAsync()
         {
             return await _context.JobCategories.AsNoTracking().ToListAsync();
+        }
+        public async Task<CompanyProfile?> GetCompanyByUserIdAsync(int userId)
+        {
+            // استفاده از EF Core برای دریافت پروفایل شرکت
+            return await _context.CompanyProfiles
+                .Include(c => c.JobPosts) // در صورت نیاز می‌توانید آگهی‌ها را هم Include کنید
+                .FirstOrDefaultAsync(c => c.UserId == userId);
         }
 
         public async Task<IEnumerable<City>> GetAllCitiesAsync()
@@ -126,6 +133,7 @@ namespace Jobify.InfraData.Repositories
             existingJobPost.MilitaryStatus = jobPost.MilitaryStatus;
             existingJobPost.MinExperience = jobPost.MinExperience;
             existingJobPost.MinEducation = jobPost.MinEducation;
+            
 
             existingJobPost.JobPostSkills.Clear();
             foreach (var skill in jobPost.JobPostSkills)

@@ -16,6 +16,8 @@ namespace Jobify.Domain.ViewModels.Company
         public string? Location { get; set; }
         public string? BusinessArea { get; set; }
         public string? EmployeeCount { get; set; }
+        public string? FullName { get; set; }
+
         public string? Website { get; set; }
         public string? CEOName { get; set; }
         public string? UsedTechnologies { get; set; }

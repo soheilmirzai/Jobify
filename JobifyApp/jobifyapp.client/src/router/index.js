@@ -1,8 +1,9 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { ref } from "vue";
 
-export const isLoading = ref(false); // کنترل وضعیت لودر جهانی
+export const isLoading = ref(false); // کنترل لودر جهانی
 
+// مسیرهای مختلف با تنظیمات رول‌های خاص
 const routes = [
   {
     path: "/",
@@ -14,64 +15,83 @@ const routes = [
     name: "Register",
     component: () => import("../pages/RegisterForm.vue")
   },
+
+  // ---------------------- شرکت ----------------------
   {
     path: "/companypage",
     name: "Company",
     component: () => import("../pages/CompanyDashboard.vue"),
-    meta: { requiresAuth: true }
+    meta: { roles: ["CompanyUser"] }  // فقط کاربران با این نقش
   },
   {
     path: "/editcompanyinfopage",
     name: "EditCompanyInfo",
     component: () => import("../pages/EditCompanyInfo.vue"),
-    meta: { requiresAuth: true }
-  },
-  {
-    path: '/edit-jobpost/:id',
-    name: 'EditJobPost',
-    component: () => import('../pages/EditJobPost.vue'),
-    meta: { requiresAuth: true }
+    meta: { roles: ["CompanyUser"] }
   },
   {
     path: "/createjobpost",
     name: "CreateJobPost",
     component: () => import("../pages/CreateJobPost.vue"),
-    meta: { requiresAuth: true } // فقط شرکت لاگین کرده
+    meta: { roles: ["CompanyUser"] }
+  },
+  {
+    path: "/edit-jobpost/:id",
+    name: "EditJobPost",
+    component: () => import("../pages/EditJobPost.vue"),
+    meta: { roles: ["CompanyUser"] }
+  },
+
+  // ---------------------- ادمین ----------------------
+  {
+    path: "/adminpage",
+    name: "AdminDashboard",
+    component: () => import("../pages/AdminDashboard.vue"),
+    meta: { roles: ["Admin"] }  // فقط ادمین‌ها
   }
 ];
 
+// ساخت Router
 const router = createRouter({
   history: createWebHistory(),
   routes
 });
 
-// 🎬 کنترل لودر و اعتبارسنجی توکن قبل از هر تغییر مسیر
+// =============================================================
+// 🎬 کنترل لودر + چک توکن برای مسیرهای محدود به رول خاص
+// =============================================================
 router.beforeEach(async (to, from, next) => {
   isLoading.value = true;
 
-  if (to.meta.requiresAuth) {
+  // بررسی مسیرهایی که نیاز به تایید نقش دارند
+  if (to.meta.roles && to.meta.roles.length > 0) {
     try {
       const response = await fetch("https://localhost:7261/api/auth/checktoken", {
-        credentials: "include"
+        credentials: "include"  // اطمینان از ارسال کوکی‌ها
       });
 
-      if (response.ok) {
-        next(); // توکن معتبره
+      if (!response.ok) return next("/"); // اگر توکن معتبر نیست، کاربر به صفحه اصلی هدایت می‌شود
+
+      const data = await response.json(); // دریافت نقش کاربر از سرور
+      const userRole = data.role;
+
+      // بررسی اینکه آیا رول کاربر در آرایه مجاز موجود است
+      if (to.meta.roles.includes(userRole)) {
+        return next(); // ادامه به مسیر مورد نظر
       } else {
-        next("/"); // توکن نامعتبر → هدایت به صفحه اصلی
+        return next("/"); // دسترسی به مسیر مجاز نیست، هدایت به صفحه اصلی
       }
     } catch {
-      next("/");
+      return next("/"); // خطا در درخواست یا اعتبارسنجی توکن، هدایت به صفحه اصلی
     }
-  } else {
-    next();
   }
+
+  next(); // ادامه به مسیر
 });
 
 router.afterEach(() => {
-  // کمی تأخیر برای تجربه طبیعی‌تر نمایش لودر
   setTimeout(() => {
-    isLoading.value = false;
+    isLoading.value = false; // پایان لودر پس از انتقال
   }, 400);
 });
 

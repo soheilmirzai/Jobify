@@ -1,4 +1,5 @@
-﻿using Jobify.Domain.Models.Users;
+﻿using Jobify.Domain.Models.Job;
+using Jobify.Domain.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -16,7 +17,10 @@ namespace Jobify.Domain.Models.Company
 
         [Required]
         [ForeignKey("User")]
-        public int UserId { get; set; }  
+        public int UserId { get; set; }
+
+        public string? CompanyName { get; set; } 
+
 
         public int? EstablishedYear { get; set; } 
 
@@ -45,5 +49,8 @@ namespace Jobify.Domain.Models.Company
         public string? Description { get; set; }
 
         public virtual User User { get; set; }
+
+        public ICollection<JobPost> JobPosts { get; set; }
+
     }
 }

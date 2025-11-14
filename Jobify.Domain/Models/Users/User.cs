@@ -17,7 +17,7 @@ namespace Jobify.Domain.Models.Users
 
         [Required(ErrorMessage = "نام شرکت الزامی است")]
         [MaxLength(200)]
-        public string CompanyName { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "ایمیل الزامی است")]
         [EmailAddress(ErrorMessage = "ایمیل معتبر نیست")]
@@ -31,6 +31,9 @@ namespace Jobify.Domain.Models.Users
         public virtual CompanyProfile? CompanyProfile { get; set; }
 
         public ICollection<JobPost> JobPosts { get; set; }
+
+        public string Role { get; set; } // "Admin", "User", "CompanyUser"
+
 
 
     }

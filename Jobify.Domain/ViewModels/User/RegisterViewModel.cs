@@ -11,7 +11,7 @@ namespace Jobify.Domain.ViewModels.User
     {
         [Required(ErrorMessage = "نام شرکت الزامی است")]
         [MaxLength(200)]
-        public string CompanyName { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "ایمیل الزامی است")]
         [EmailAddress(ErrorMessage = "ایمیل معتبر نیست")]
@@ -20,6 +20,8 @@ namespace Jobify.Domain.ViewModels.User
         [Required(ErrorMessage = "رمز عبور الزامی است")]
         [MinLength(6, ErrorMessage = "رمز عبور باید حداقل ۶ کاراکتر باشد")]
         public string Password { get; set; } = string.Empty;
+        [Required]
+        public string Role { get; set; } = "User"; // پیش‌فرض User
     }
     public enum RegisterUserResult
     {
