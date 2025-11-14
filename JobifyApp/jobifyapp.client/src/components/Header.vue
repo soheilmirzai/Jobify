@@ -3,7 +3,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark">
       <div class="container">
         <a class="navbar-brand" href="#">
-          <i class="bi bi-briefcase-fill me-2"></i> کارجویان
+          <i class="bi bi-briefcase-fill me-2"></i> جابیفای
         </a>
         <div class="header-buttons">
           <template v-if="isLoggedIn">

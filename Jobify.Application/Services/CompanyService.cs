@@ -146,5 +146,24 @@ namespace Jobify.Application.Services
 
             return await _companyRepository.CreateJobPostAsync(jobPost);
         }
+
+
+        public async Task<List<JobPostViewModel>> GetCompanyJobPostsAsync(int userId)
+        {
+            var jobs = await _companyRepository.GetCompanyJobPostsAsync(userId);
+
+            return jobs.Select(j => new JobPostViewModel
+            {
+                Id = j.Id,
+                Title = j.Title,
+                CategoryName = j.Category?.Name,
+                CityName = j.City?.Name,
+                SalaryRange = j.SalaryRange,
+                EmploymentType = j.EmploymentType.ToString(),
+                Status = j.Status.ToString(),
+                CreatedAt = j.CreatedAt
+            })
+            .ToList();
+        }
     }
 }

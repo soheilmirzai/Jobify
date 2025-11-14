@@ -81,5 +81,15 @@ namespace Jobify.InfraData.Repositories
         {
             return await _context.Cities.AsNoTracking().ToListAsync();
         }
+
+        public async Task<List<JobPost>> GetCompanyJobPostsAsync(int userId)
+        {
+            return await _context.JobPosts
+                .Include(j => j.Category)
+                .Include(j => j.City)
+                .Where(j => j.UserId == userId)
+                .OrderByDescending(j => j.CreatedAt)
+                .ToListAsync();
+        }
     }
 }

@@ -16,6 +16,7 @@ namespace Jobify.Application.Interfaces
          Task<JobPost?> CreateJobPostAsync(CreateJobPostViewModel model);
         Task<IEnumerable<JobCategory>> GetAllJobCategoriesAsync();
 
+        Task<List<JobPostViewModel>> GetCompanyJobPostsAsync(int userId);
 
         Task<IEnumerable<City>> GetAllCitiesAsync();
        

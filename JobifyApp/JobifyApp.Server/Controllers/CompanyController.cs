@@ -105,6 +105,19 @@ namespace JobifyApp.Server.Controllers
         }
 
 
+        [HttpGet("jobposts")]
+        public async Task<IActionResult> GetCompanyJobPosts()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null)
+                return Unauthorized(new { message = "شناسه کاربر یافت نشد" });
+
+            int userId = int.Parse(userIdClaim.Value);
+
+            var jobPosts = await _companyService.GetCompanyJobPostsAsync(userId);
+
+            return Ok(jobPosts);
+        }
 
     }
 }

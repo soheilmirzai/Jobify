@@ -78,10 +78,8 @@
                 <p>{{ profile.website || "نامشخص" }}</p>
               </div>
             </div>
-
           </div>
 
-          <!-- دکمه ویرایش با رویداد کلیک -->
           <button class="btn-edit-company" @click="goToEditPage">
             <i class="bi bi-pencil-square me-2"></i>
             ویرایش اطلاعات شرکت
@@ -93,45 +91,27 @@
     </div>
   </section>
 
-  <!-- Job Listings -->
+  <!-- Job List -->
   <section class="job-listings">
     <div class="container">
+
       <div class="section-header">
         <h2 class="section-title">آگهی‌های شغلی شرکت</h2>
-        <button  class="btn-add-job" @click="goToCreateJobPost">
+
+        <button class="btn-add-job" @click="goToCreateJobPost">
           <i class="bi bi-plus-circle me-2"></i>
           افزودن آگهی جدید
         </button>
-
       </div>
 
-      <div class="row">
-        <!-- مثال آگهی‌ها -->
-        <div class="col-lg-6" v-for="(job, index) in sampleJobs" :key="index">
-          <div class="job-card">
-            <div class="job-header">
-              <div class="job-category-side">
-                <span class="job-category">{{ job.category }}</span>
-              </div>
-              <img :src="profile?.logoUrl || defaultLogo" alt="Company Logo" class="company-logo-small">
-              <div class="job-info">
-                <h3 class="job-title">{{ job.title }}</h3>
-                <p class="company-name-small">{{ profile?.companyName || "نام شرکت" }}</p>
-              </div>
-            </div>
-            <div class="job-details">
-              <div class="job-meta">
-                <div class="meta-item"><i class="bi bi-geo-alt"></i><span>{{ job.location }}</span></div>
-                <div class="meta-item"><i class="bi bi-cash"></i><span>{{ job.salary }}</span></div>
-                <div class="meta-item"><i class="bi bi-clock"></i><span>{{ job.type }}</span></div>
-              </div>
-              <div class="job-actions">
-                <button class="btn-edit"><i class="bi bi-pencil-square me-1"></i> ویرایش</button>
-                <button class="btn-delete"><i class="bi bi-trash me-1"></i> حذف</button>
-              </div>
-            </div>
-          </div>
+      <p v-if="loadingJobs">در حال بارگذاری آگهی‌ها...</p>
+
+      <div class="row" v-else>
+        <div class="col-lg-6" v-for="job in jobs" :key="job.id">
+          <JobPostCard :job="job" />
         </div>
+
+        <p v-if="jobs.length === 0">هنوز هیچ آگهی ثبت نکرده‌اید.</p>
       </div>
 
     </div>
@@ -139,14 +119,24 @@
 </template>
 
 <script>
-  import { ref, onMounted } from "vue";
+  import { ref, onMounted, defineAsyncComponent } from "vue";
   import { useRouter } from "vue-router";
   import api from "../api/axios";
 
+  // lazy import for job card component
+  const JobPostCard = defineAsyncComponent(() =>
+    import("../Pages/JobPostCard.vue")
+  );
+
   export default {
+    components: { JobPostCard },
+
     setup() {
       const router = useRouter();
       const profile = ref(null);
+      const jobs = ref([]);
+      const loadingJobs = ref(true);
+
       const defaultLogo = "https://cdn.pixabay.com/photo/2017/01/08/21/11/logo-1964128_1280.png";
 
       const fetchProfile = async () => {
@@ -158,24 +148,26 @@
         }
       };
 
-      // رفتن به صفحه ویرایش اطلاعات شرکت
-      const goToEditPage = () => {
-        router.push("/editcompanyinfopage");
+      const fetchJobs = async () => {
+        try {
+          const res = await api.get("/company/jobposts", { withCredentials: true });
+          jobs.value = res.data;
+        } catch (error) {
+          console.error("خطا در دریافت آگهی‌ها:", error);
+        } finally {
+          loadingJobs.value = false;
+        }
       };
 
-      const goToCreateJobPost = () => {
-        router.push("/CreateJobPost");
-      };
+      const goToEditPage = () => router.push("/editcompanyinfopage");
+      const goToCreateJobPost = () => router.push("/CreateJobPost");
 
-      const sampleJobs = ref([
-        { title: "توسعه دهنده فرانت‌اند", category: "توسعه نرم‌افزار", location: "تهران", salary: "۱۲-۱۸ میلیون تومان", type: "تمام وقت" },
-        { title: "طراح UI/UX", category: "طراحی و گرافیک", location: "اصفهان", salary: "۱۰-۱۵ میلیون تومان", type: "دورکاری" },
-        { title: "متخصص بازاریابی دیجیتال", category: "بازاریابی و فروش", location: "مشهد", salary: "۸-۱۲ میلیون تومان", type: "پاره وقت" },
-      ]);
+      onMounted(() => {
+        fetchProfile();
+        fetchJobs();
+      });
 
-      onMounted(fetchProfile);
-
-      return { profile, defaultLogo, goToEditPage, sampleJobs, goToCreateJobPost };
+      return { profile, defaultLogo, goToEditPage, goToCreateJobPost, jobs, loadingJobs };
     },
   };
 </script>
