@@ -200,5 +200,11 @@ namespace Jobify.Application.Services
 
             return await _companyRepository.UpdateJobPostAsync(jobPost);
         }
+
+        public async Task<bool> DeleteJobPostAsync(int jobPostId)
+        {
+            return await _companyRepository.DeleteJobPostAsync(jobPostId);
+        }
+
     }
 }

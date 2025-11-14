@@ -140,5 +140,19 @@ namespace Jobify.InfraData.Repositories
             await _context.SaveChangesAsync();
             return existingJobPost;
         }
+
+        public async Task<bool> DeleteJobPostAsync(int jobPostId)
+        {
+            var jobPost = await _context.JobPosts
+                .FirstOrDefaultAsync(jp => jp.Id == jobPostId);
+
+            if (jobPost == null)
+                return false;
+
+            _context.JobPosts.Remove(jobPost);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
     }
 }

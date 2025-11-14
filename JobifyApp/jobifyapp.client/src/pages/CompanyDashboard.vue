@@ -14,7 +14,6 @@
 
         <div class="company-details">
           <div class="details-grid">
-
             <div class="info-item">
               <div class="info-icon"><i class="bi bi-calendar-event"></i></div>
               <div class="info-content">
@@ -94,7 +93,6 @@
   <!-- Job List -->
   <section class="job-listings">
     <div class="container">
-
       <div class="section-header">
         <h2 class="section-title">آگهی‌های شغلی شرکت</h2>
 
@@ -108,12 +106,11 @@
 
       <div class="row" v-else>
         <div class="col-lg-6" v-for="job in jobs" :key="job.id">
-          <JobPostCard :job="job" />
+          <JobPostCard :job="job" :onDeleted="removeJobFromList" />
         </div>
 
         <p v-if="jobs.length === 0">هنوز هیچ آگهی ثبت نکرده‌اید.</p>
       </div>
-
     </div>
   </section>
 </template>
@@ -123,14 +120,12 @@
   import { useRouter } from "vue-router";
   import api from "../api/axios";
 
-  // lazy import for job card component
   const JobPostCard = defineAsyncComponent(() =>
     import("../Pages/JobPostCard.vue")
   );
 
   export default {
     components: { JobPostCard },
-
     setup() {
       const router = useRouter();
       const profile = ref(null);
@@ -162,12 +157,16 @@
       const goToEditPage = () => router.push("/editcompanyinfopage");
       const goToCreateJobPost = () => router.push("/CreateJobPost");
 
+      const removeJobFromList = (deletedJobId) => {
+        jobs.value = jobs.value.filter(job => job.id !== deletedJobId);
+      };
+
       onMounted(() => {
         fetchProfile();
         fetchJobs();
       });
 
-      return { profile, defaultLogo, goToEditPage, goToCreateJobPost, jobs, loadingJobs };
-    },
+      return { profile, defaultLogo, goToEditPage, goToCreateJobPost, jobs, loadingJobs, removeJobFromList };
+    }
   };
 </script>

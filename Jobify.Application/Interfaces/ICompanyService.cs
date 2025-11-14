@@ -22,5 +22,6 @@ namespace Jobify.Application.Interfaces
         Task<JobPost?> GetJobPostByIdAsync(int id);
         Task<JobPost?> UpdateJobPostAsync(EditJobPostViewModel model);
         Task<bool> IsJobPostOwnerAsync(int jobPostId, int userId);
+        Task<bool> DeleteJobPostAsync(int jobPostId);
     }
 }

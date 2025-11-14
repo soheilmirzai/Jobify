@@ -195,5 +195,33 @@ namespace JobifyApp.Server.Controllers
         }
 
 
+        [HttpDelete("delete-jobpost/{id}")]
+        public async Task<IActionResult> DeleteJobPost(int id)
+        {
+            try
+            {
+                var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+                if (userIdClaim == null)
+                    return Unauthorized(new { message = "شناسه کاربر یافت نشد" });
+
+                int userId = int.Parse(userIdClaim.Value);
+
+                // بررسی مالکیت
+                if (!await _companyService.IsJobPostOwnerAsync(id, userId))
+                    return StatusCode(403, new { message = "شما مجوز حذف این آگهی را ندارید" });
+
+                bool deleted = await _companyService.DeleteJobPostAsync(id);
+                if (!deleted)
+                    return StatusCode(500, new { message = "خطا در حذف آگهی" });
+
+                return Ok(new { message = "آگهی با موفقیت حذف شد ✅" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "خطای داخلی سرور: " + ex.Message });
+            }
+        }
+
+
     }
 }

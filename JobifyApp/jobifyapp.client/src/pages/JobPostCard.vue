@@ -37,7 +37,8 @@
           <i class="bi bi-pencil-square"></i> ویرایش
         </button>
 
-        <button class="btn btn-delete btn-sm">
+        <!-- دکمه حذف با SweetAlert2 -->
+        <button class="btn btn-delete btn-sm" @click="confirmDelete">
           <i class="bi bi-trash"></i> حذف
         </button>
       </div>
@@ -47,20 +48,46 @@
 
 <script>
   import { useRouter } from "vue-router";
+  import api from "../api/axios";
+  import Swal from "sweetalert2";
 
   export default {
-    props: ["job"],
+    props: ["job", "onDeleted"],
     setup(props) {
       const router = useRouter();
 
       const editJobPost = () => {
-        // هدایت به صفحه ویرایش با آیدی آگهی
         router.push({ name: "EditJobPost", params: { id: props.job.id } });
       };
 
-      return {
-        editJobPost
+      const confirmDelete = async () => {
+        const result = await Swal.fire({
+          title: 'آیا مطمئن هستید؟',
+          text: "این عمل غیرقابل بازگشت است!",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#3085d6',
+          confirmButtonText: 'بله، حذف کن',
+          cancelButtonText: 'انصراف'
+        });
+
+        if (result.isConfirmed) {
+          try {
+            const response = await api.delete(`/company/delete-jobpost/${props.job.id}`);
+            Swal.fire('حذف شد!', response.data.message, 'success');
+
+            // حذف از لیست بدون رفرش
+            if (props.onDeleted) props.onDeleted(props.job.id);
+          } catch (error) {
+            const msg = error.response?.data?.message || "خطا در حذف آگهی";
+            Swal.fire('خطا', msg, 'error');
+            console.error("Error deleting job post:", error);
+          }
+        }
       };
+
+      return { editJobPost, confirmDelete };
     },
     computed: {
       employmentTypeFa() {
