@@ -19,6 +19,8 @@ namespace Jobify.Application.Interfaces
         Task<List<JobPostViewModel>> GetCompanyJobPostsAsync(int userId);
 
         Task<IEnumerable<City>> GetAllCitiesAsync();
-       
+        Task<JobPost?> GetJobPostByIdAsync(int id);
+        Task<JobPost?> UpdateJobPostAsync(EditJobPostViewModel model);
+        Task<bool> IsJobPostOwnerAsync(int jobPostId, int userId);
     }
 }

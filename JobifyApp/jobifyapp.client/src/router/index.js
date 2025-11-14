@@ -27,6 +27,12 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/edit-jobpost/:id',
+    name: 'EditJobPost',
+    component: () => import('../pages/EditJobPost.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: "/createjobpost",
     name: "CreateJobPost",
     component: () => import("../pages/CreateJobPost.vue"),

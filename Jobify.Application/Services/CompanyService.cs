@@ -165,5 +165,40 @@ namespace Jobify.Application.Services
             })
             .ToList();
         }
+
+        public async Task<JobPost?> GetJobPostByIdAsync(int id)
+        {
+            return await _companyRepository.GetJobPostByIdAsync(id);
+        }
+
+        public async Task<bool> IsJobPostOwnerAsync(int jobPostId, int userId)
+        {
+            return await _companyRepository.IsJobPostOwnerAsync(jobPostId, userId);
+        }
+
+        public async Task<JobPost?> UpdateJobPostAsync(EditJobPostViewModel model)
+        {
+            // بررسی مالکیت آگهی
+            if (!await _companyRepository.IsJobPostOwnerAsync(model.Id, model.UserId))
+                return null;
+
+            var jobPost = new JobPost
+            {
+                Id = model.Id,
+                Title = model.Title.Trim(),
+                JobDescription = model.JobDescription.Trim(),
+                CategoryId = model.CategoryId,
+                CityId = model.CityId,
+                SalaryRange = model.SalaryRange,
+                EmploymentType = model.EmploymentType,
+                GenderRequirement = model.GenderRequirement,
+                MilitaryStatus = model.MilitaryStatus,
+                MinExperience = model.MinExperience,
+                MinEducation = model.MinEducation,
+                JobPostSkills = model.Skills.Select(s => new JobPostSkill { SkillName = s.Trim() }).ToList()
+            };
+
+            return await _companyRepository.UpdateJobPostAsync(jobPost);
+        }
     }
 }

@@ -16,6 +16,9 @@ namespace Jobify.Domain.Interfaces
         Task<IEnumerable<JobCategory>> GetAllCategoriesAsync();
         Task<IEnumerable<City>> GetAllCitiesAsync();
         Task<List<JobPost>> GetCompanyJobPostsAsync(int userId);
+        Task<JobPost?> GetJobPostByIdAsync(int id);
+        Task<JobPost?> UpdateJobPostAsync(JobPost jobPost);
+        Task<bool> IsJobPostOwnerAsync(int jobPostId, int userId);
 
     }
 }

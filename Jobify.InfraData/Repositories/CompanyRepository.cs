@@ -91,5 +91,54 @@ namespace Jobify.InfraData.Repositories
                 .OrderByDescending(j => j.CreatedAt)
                 .ToListAsync();
         }
+
+        public async Task<JobPost?> GetJobPostByIdAsync(int id)
+        {
+            return await _context.JobPosts
+                .Include(jp => jp.JobPostSkills)
+                .Include(jp => jp.Category)
+                .Include(jp => jp.City)
+                .FirstOrDefaultAsync(jp => jp.Id == id);
+        }
+
+        public async Task<bool> IsJobPostOwnerAsync(int jobPostId, int userId)
+        {
+            return await _context.JobPosts
+                .AnyAsync(jp => jp.Id == jobPostId && jp.UserId == userId);
+        }
+
+        public async Task<JobPost?> UpdateJobPostAsync(JobPost jobPost)
+        {
+            var existingJobPost = await _context.JobPosts
+                .Include(jp => jp.JobPostSkills)
+                .FirstOrDefaultAsync(jp => jp.Id == jobPost.Id);
+
+            if (existingJobPost == null)
+                return null;
+
+            existingJobPost.Title = jobPost.Title;
+            existingJobPost.JobDescription = jobPost.JobDescription;
+            existingJobPost.CategoryId = jobPost.CategoryId;
+            existingJobPost.CityId = jobPost.CityId;
+            existingJobPost.SalaryRange = jobPost.SalaryRange;
+            existingJobPost.EmploymentType = jobPost.EmploymentType;
+            existingJobPost.GenderRequirement = jobPost.GenderRequirement;
+            existingJobPost.MilitaryStatus = jobPost.MilitaryStatus;
+            existingJobPost.MinExperience = jobPost.MinExperience;
+            existingJobPost.MinEducation = jobPost.MinEducation;
+
+            existingJobPost.JobPostSkills.Clear();
+            foreach (var skill in jobPost.JobPostSkills)
+            {
+                existingJobPost.JobPostSkills.Add(new JobPostSkill
+                {
+                    SkillName = skill.SkillName,
+                    JobPostId = existingJobPost.Id
+                });
+            }
+
+            await _context.SaveChangesAsync();
+            return existingJobPost;
+        }
     }
 }
